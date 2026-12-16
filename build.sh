@@ -21,6 +21,7 @@ JOBS="${JOBS:-$(nproc --all)}"
 CLANG_DIR="${CLANG_DIR:-}"                   # vazio = usar clang do sistema
 KBUILD_BUILD_USER="${KBUILD_BUILD_USER:-redwood}"
 KBUILD_BUILD_HOST="${KBUILD_BUILD_HOST:-prebuild}"
+KBUILD_COMPILER_STRING="${KBUILD_COMPILER_STRING:-Prebuild Clang}"  # texto do compilador em /proc/version
 ANYKERNEL_REPO="${ANYKERNEL_REPO:-https://github.com/osm0sis/AnyKernel3}"
 ANYKERNEL_BRANCH="${ANYKERNEL_BRANCH:-master}"
 KSU_SETUP_URL="${KSU_SETUP_URL:-https://raw.githubusercontent.com/tiann/KernelSU/main/kernel/setup.sh}"
@@ -72,7 +73,8 @@ Opções:
   -h, --help              Mostra esta ajuda
 
 Variáveis de ambiente equivalentes: KERNEL_DIR, OUT_DIR, DEFCONFIG,
-CONFIG_FRAGMENTS, JOBS, CLANG_DIR, DIST_DIR, KBUILD_BUILD_USER, KBUILD_BUILD_HOST.
+CONFIG_FRAGMENTS, JOBS, CLANG_DIR, DIST_DIR, KBUILD_BUILD_USER, KBUILD_BUILD_HOST,
+KBUILD_COMPILER_STRING.
 
 Exemplos:
   $(basename "$0") -k ~/kernel_xiaomi_sm7325 --clean --zip
@@ -158,7 +160,7 @@ setup_toolchain() {
 
     if (( VERBOSE )); then MAKE_ARGS+=(V=1); fi
 
-    export KBUILD_BUILD_USER KBUILD_BUILD_HOST
+    export KBUILD_BUILD_USER KBUILD_BUILD_HOST KBUILD_COMPILER_STRING
     info "Clang: $(clang --version | head -n1)"
 }
 

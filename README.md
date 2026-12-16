@@ -31,6 +31,11 @@ O código do kernel fica em [`kernel/`](kernel), importado sem histórico de:
 
 Inclui KernelSU-Next, SUSFS e MemKernel (conforme o commit de origem).
 
+Personalizações sobre a origem:
+
+- Nome do kernel (`CONFIG_LOCALVERSION`): `-prebuild-aarch64-v1` → `5.4.304-prebuild-aarch64-v1`
+- Texto do compilador em `/proc/version`: `Prebuild Clang` (variável `KBUILD_COMPILER_STRING`, padrão no `build.sh`)
+
 ## Build
 
 Requisitos: `clang`/LLVM (com `ld.lld`), `make`, `bc`, `bison`, `flex`, `perl`, `python3`, `git`, `cpio`; opcionais: `ccache`, `zip`.
