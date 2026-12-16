@@ -50,6 +50,15 @@ Requisitos: `clang`/LLVM (com `ld.lld`), `make`, `bc`, `bison`, `flex`, `perl`, 
 
 Os artefatos (`Image.gz`, `dtb`, `dtbo.img`, `config`, `build-info.txt`, `SHA256SUMS` e o zip) vão para `prebuilt/redwood-<data>/`. Veja todas as opções com `./build.sh --help`.
 
+## GitHub Actions
+
+O workflow [`build-kernel.yml`](.github/workflows/build-kernel.yml) compila o kernel no GitHub:
+
+- **Manual:** aba *Actions* → *Build kernel* → *Run workflow* (opções: LTO, zip, build limpo, URL de toolchain).
+- **Release:** ao enviar uma tag `v*` (ex.: `git tag v1 && git push origin v1`), compila e publica o zip numa release.
+
+Os artefatos ficam disponíveis por 30 dias na página da execução. Usa o clang do Ubuntu 24.04 (18.x) por padrão, com ccache entre execuções.
+
 ## Licença
 
 Distribuído sob a **GNU General Public License v2.0** (GPL-2.0), a mesma licença do kernel Linux. Veja o arquivo [LICENSE](LICENSE).
