@@ -25,7 +25,7 @@ NEUTRON_URL="${NEUTRON_URL:-https://github.com/Neutron-Toolchains/clang-build-ca
 TOOLCHAINS_DIR="${TOOLCHAINS_DIR:-$HOME/toolchains}"
 KBUILD_BUILD_USER="${KBUILD_BUILD_USER:-whyGOTAO}"
 KBUILD_BUILD_HOST="${KBUILD_BUILD_HOST:-aarch64}"
-KBUILD_COMPILER_STRING="${KBUILD_COMPILER_STRING:-Prebuild Clang}"  # texto do compilador em /proc/version
+KBUILD_COMPILER_STRING="${KBUILD_COMPILER_STRING:-}"  # vazio = nome real do compilador em /proc/version
 KERNEL_STRING="${KERNEL_STRING:-Prebuild-aarch64 (KernelSU-Next + SUSFS) for POCO X5 Pro 5G (redwood)}"
 ANYKERNEL_REPO="${ANYKERNEL_REPO:-https://github.com/osm0sis/AnyKernel3}"
 ANYKERNEL_BRANCH="${ANYKERNEL_BRANCH:-master}"

@@ -42,7 +42,8 @@ Personalizações sobre a origem:
 
 - Nome do kernel (`CONFIG_LOCALVERSION`): `-prebuild-aarch64` → `5.4.304-prebuild-aarch64`
 - `EXTRAVERSION` do `kernel/Makefile`: removido o `-openela`
-- Texto do compilador em `/proc/version`: `Prebuild Clang` (variável `KBUILD_COMPILER_STRING`, padrão no `build.sh`)
+- KernelSU-Next em **modo de hook manual** (`CONFIG_KSU_MANUAL_HOOK=y`), com chamadas em `fs/exec.c`, `fs/open.c`, `fs/stat.c`, `fs/read_write.c`, `drivers/input/input.c`, `kernel/reboot.c` e `security/selinux/avc.c` (este só ativo com `CONFIG_AUDIT`)
+- Texto do compilador em `/proc/version`: nome real do compilador (ex.: `Neutron clang version 24.0.0git, Neutron LLD 24.0.0`); pode ser trocado com a variável `KBUILD_COMPILER_STRING`
 
 ## Build
 
