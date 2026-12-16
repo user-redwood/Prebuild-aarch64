@@ -173,7 +173,17 @@ detect_defconfig() {
     local found
     mapfile -t found < <(cd "$cfgdir" && find . -name "*${DEVICE}*defconfig" | sed 's|^\./||' | sort)
     case ${#found[@]} in
-        0) die "Nenhum defconfig com '$DEVICE' em $cfgdir. Use -d/--defconfig." ;;
+        0)
+            # Árvores Xiaomi QGKI: defconfig base + fragmento do aparelho
+            if [[ -f "$cfgdir/vendor/xiaomi-qgki_defconfig" && -f "$cfgdir/vendor/$DEVICE.config" ]]; then
+                DEFCONFIG="vendor/xiaomi-qgki_defconfig"
+                [[ " $CONFIG_FRAGMENTS " == *" vendor/$DEVICE.config "* ]] \
+                    || CONFIG_FRAGMENTS="vendor/$DEVICE.config $CONFIG_FRAGMENTS"
+                info "Fragmento do aparelho: vendor/$DEVICE.config"
+            else
+                die "Nenhum defconfig com '$DEVICE' em $cfgdir. Use -d/--defconfig."
+            fi
+            ;;
         1) DEFCONFIG="${found[0]}" ;;
         *) die "Vários defconfigs encontrados, escolha com -d: ${found[*]}" ;;
     esac

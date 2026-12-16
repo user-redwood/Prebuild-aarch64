@@ -17,6 +17,20 @@ Kernel privado para o **POCO X5 Pro 5G** (`redwood`).
 
 Em desenvolvimento.
 
+## Código-fonte
+
+O código do kernel fica em [`kernel/`](kernel), importado sem histórico de:
+
+| Item | Valor |
+|---|---|
+| Origem | https://github.com/joao-lisa/kernel-redwood |
+| Branch | `17.0` |
+| Commit | `efb394d8974fb00d3bfa6a03c52ce142c537da68` |
+| Versão | Linux 5.4 (QGKI) |
+| Config | `vendor/xiaomi-qgki_defconfig` + `vendor/redwood.config` |
+
+Inclui KernelSU-Next, SUSFS e MemKernel (conforme o commit de origem).
+
 ## Build
 
 Requisitos: `clang`/LLVM (com `ld.lld`), `make`, `bc`, `bison`, `flex`, `perl`, `python3`, `git`, `cpio`; opcionais: `ccache`, `zip`.
