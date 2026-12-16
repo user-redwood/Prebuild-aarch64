@@ -1,0 +1,68 @@
+# Diretórios de build
+out/
+build/
+KernelSU/
+.repo/
+
+# Objetos e intermediários de compilação
+*.o
+*.o.*
+*.a
+*.s
+*.lst
+*.ll
+*.mod
+*.mod.c
+*.symtypes
+*.su
+*.dwo
+*.lto.o
+*.cmd
+.*.cmd
+.*.d
+*.d.tmp
+.tmp_*
+*.tmp
+
+# Saídas intermediárias do kernel
+vmlinux
+vmlinux.*
+!vmlinux.lds.S
+System.map
+Module.symvers
+modules.order
+modules.builtin
+modules.builtin.modinfo
+*.symvers
+.version
+.thinlto-cache/
+.config.old
+include/config/
+include/generated/
+arch/*/include/generated/
+
+# Toolchains baixados localmente
+clang/
+gcc/
+gcc32/
+gcc64/
+toolchain/
+
+# Pacotes gerados
+*.zip
+!AnyKernel3/**/*.zip
+*.tar.gz
+*.tar.xz
+
+# Logs
+*.log
+
+# Editores / SO
+.vscode/
+.idea/
+*.swp
+*~
+.DS_Store
+Thumbs.db
+compile_commands.json
+.cache/
