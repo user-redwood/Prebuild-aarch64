@@ -22,6 +22,7 @@ CLANG_DIR="${CLANG_DIR:-}"                   # vazio = usar clang do sistema
 KBUILD_BUILD_USER="${KBUILD_BUILD_USER:-whyGOTAO}"
 KBUILD_BUILD_HOST="${KBUILD_BUILD_HOST:-aarch64}"
 KBUILD_COMPILER_STRING="${KBUILD_COMPILER_STRING:-Prebuild Clang}"  # texto do compilador em /proc/version
+KERNEL_STRING="${KERNEL_STRING:-Prebuild-aarch64 (KernelSU-Next + SUSFS) for POCO X5 Pro 5G (redwood)}"
 ANYKERNEL_REPO="${ANYKERNEL_REPO:-https://github.com/osm0sis/AnyKernel3}"
 ANYKERNEL_BRANCH="${ANYKERNEL_BRANCH:-master}"
 KSU_SETUP_URL="${KSU_SETUP_URL:-https://raw.githubusercontent.com/tiann/KernelSU/main/kernel/setup.sh}"
@@ -247,6 +248,26 @@ build() {
 }
 
 # ---------------------------------------------------------------------------
+# Verificação de símbolos (KernelSU-Next / SUSFS)
+# ---------------------------------------------------------------------------
+verify_symbols() {
+    local map="$OUT_DIR/System.map" missing=() sym
+    [[ -f "$map" ]] || die "System.map não encontrado"
+    local syms=()
+    if grep -q '^CONFIG_KSU=y' "$OUT_DIR/.config"; then
+        syms+=(ksu_handle_setresuid ksu_handle_faccessat ksu_get_uid_policy_snapshot ksu_is_fastbootd_requested)
+    fi
+    if grep -q '^CONFIG_KSU_SUSFS=y' "$OUT_DIR/.config"; then
+        syms+=(susfs_init susfs_add_sus_path susfs_set_uname susfs_start_sdcard_monitor_fn)
+    fi
+    for sym in "${syms[@]}"; do
+        grep -qE " [A-Za-z] ${sym}$" "$map" || missing+=("$sym")
+    done
+    [[ ${#missing[@]} -eq 0 ]] || die "Símbolos ausentes no kernel: ${missing[*]}"
+    [[ ${#syms[@]} -eq 0 ]] || ok "Símbolos KernelSU-Next/SUSFS presentes (${#syms[@]})"
+}
+
+# ---------------------------------------------------------------------------
 # Artefatos
 # ---------------------------------------------------------------------------
 collect() {
@@ -260,15 +281,35 @@ collect() {
     mkdir -p "$ARTIFACT_DIR"
 
     local f
-    for f in Image Image.gz dtbo.img; do
+    for f in Image Image.gz; do
         if [[ -f "$boot/$f" ]]; then cp "$boot/$f" "$ARTIFACT_DIR/"; fi
     done
 
-    local dtbs
-    mapfile -t dtbs < <(find "$boot/dts" -name '*.dtb' 2>/dev/null | sort)
-    if [[ ${#dtbs[@]} -gt 0 ]]; then
-        cat "${dtbs[@]}" > "$ARTIFACT_DIR/dtb"
+    # dtb: o dtb base do SoC (yupik = SM7325); senão concatena todos
+    local qcom="$boot/dts/vendor/qcom"
+    if [[ -f "$qcom/yupik.dtb" ]]; then
+        cp "$qcom/yupik.dtb" "$ARTIFACT_DIR/dtb"
+    else
+        local dtbs
+        mapfile -t dtbs < <(find "$boot/dts" -name '*.dtb' 2>/dev/null | sort)
+        if [[ ${#dtbs[@]} -gt 0 ]]; then
+            warn "yupik.dtb não encontrado; concatenando ${#dtbs[@]} dtb(s)"
+            cat "${dtbs[@]}" > "$ARTIFACT_DIR/dtb"
+        fi
     fi
+
+    # dtbo.img: gerado pelos dtbs ou criado a partir do overlay do aparelho
+    local dtbo=""
+    for f in "$boot/dtbo.img" "$qcom/dtbo.img"; do
+        if [[ -f "$f" ]]; then dtbo="$f"; break; fi
+    done
+    if [[ -z "$dtbo" && -f "$qcom/$DEVICE-sm7325-overlay.dtbo" ]]; then
+        info "Criando dtbo.img com scripts/mkdtboimg.py"
+        python3 "$KERNEL_DIR/scripts/mkdtboimg.py" create "$qcom/dtbo.img" \
+            --page_size=4096 "$qcom/$DEVICE-sm7325-overlay.dtbo"
+        dtbo="$qcom/dtbo.img"
+    fi
+    if [[ -n "$dtbo" ]]; then cp "$dtbo" "$ARTIFACT_DIR/dtbo.img"; fi
 
     if grep -q '^CONFIG_MODULES=y' "$OUT_DIR/.config"; then
         kmake INSTALL_MOD_PATH="$ARTIFACT_DIR/modules" INSTALL_MOD_STRIP=1 modules_install >/dev/null
@@ -280,7 +321,8 @@ collect() {
         echo "kernelrelease=$ver"
         echo "defconfig=$DEFCONFIG"
         echo "lto=${LTO:-defconfig}"
-        echo "kernelsu=$WITH_KSU"
+        echo "kernelsu_next=$(sed -n 's/^KSU_VERSION_FALLBACK := //p' "$KERNEL_DIR/drivers/kernelsu/Kbuild" 2>/dev/null) $(sed -n 's/^KSU_VERSION_TAG_FALLBACK := //p' "$KERNEL_DIR/drivers/kernelsu/Kbuild" 2>/dev/null)"
+        echo "susfs=$(grep -m1 -oE 'SUSFS_VERSION "[^"]+"' "$KERNEL_DIR/include/linux/susfs.h" 2>/dev/null | cut -d'"' -f2)"
         echo "compiler=$(clang --version | head -n1)"
         echo "commit=$(git -C "$KERNEL_DIR" rev-parse --short HEAD 2>/dev/null || echo n/a)"
         echo "date=$(date -u +%Y-%m-%dT%H:%M:%SZ)"
@@ -294,30 +336,44 @@ collect() {
 package_zip() {
     (( MAKE_ZIP )) || return 0
     local ak="$OUT_DIR/AnyKernel3"
-    if [[ ! -d "$ak/.git" ]]; then
-        info "Clonando AnyKernel3..."
+    local generic=0
+    rm -rf "$ak"
+    if [[ -f "$KERNEL_DIR/AnyKernel3/anykernel.sh" ]]; then
+        # AnyKernel3 da própria árvore, já configurado para o aparelho
+        info "Usando AnyKernel3 da árvore ($KERNEL_DIR/AnyKernel3)"
+        cp -a "$KERNEL_DIR/AnyKernel3" "$ak"
+        rm -f "$ak"/Image* "$ak"/dtb "$ak"/dtbo.img
+    else
+        info "Clonando AnyKernel3 genérico..."
         git clone -q --depth 1 -b "$ANYKERNEL_BRANCH" "$ANYKERNEL_REPO" "$ak"
+        generic=1
+        sed -i \
+            -e "s/^do.devicecheck=.*/do.devicecheck=1/" \
+            -e "s/^device.name1=.*/device.name1=$DEVICE/" \
+            -e 's/^device\.name\([2-5]\)=.*/device.name\1=/' \
+            "$ak/anykernel.sh"
     fi
-    git -C "$ak" clean -fdxq
-    git -C "$ak" checkout -q -- .
+    sed -i "s/^kernel.string=.*/kernel.string=${KERNEL_STRING}/" "$ak/anykernel.sh"
 
-    sed -i \
-        -e "s/^kernel.string=.*/kernel.string=Prebuild kernel for $DEVICE/" \
-        -e "s/^do.devicecheck=.*/do.devicecheck=1/" \
-        -e "s/^device.name1=.*/device.name1=$DEVICE/" \
-        -e 's/^device\.name\([2-5]\)=.*/device.name\1=/' \
-        "$ak/anykernel.sh"
-
-    for f in Image.gz Image dtb dtbo.img; do
+    # Uma imagem só: Image (como o script da árvore), senão Image.gz
+    if [[ -f "$ARTIFACT_DIR/Image" ]]; then
+        cp "$ARTIFACT_DIR/Image" "$ak/"
+    else
+        cp "$ARTIFACT_DIR/Image.gz" "$ak/"
+    fi
+    for f in dtb dtbo.img; do
         if [[ -f "$ARTIFACT_DIR/$f" ]]; then cp "$ARTIFACT_DIR/$f" "$ak/"; fi
     done
-    # Usa só uma imagem do kernel (prefere Image.gz)
-    if [[ -f "$ak/Image.gz" ]]; then rm -f "$ak/Image"; fi
+    if grep -q 'flash_generic dtbo' "$ak/anykernel.sh" && [[ ! -f "$ak/dtbo.img" ]]; then
+        die "anykernel.sh grava o dtbo, mas dtbo.img não foi gerado; o zip não daria boot."
+    fi
 
     local zipname="$DEVICE-$(basename "$ARTIFACT_DIR" | cut -d- -f2-).zip"
-    (cd "$ak" && zip -qr9 "$ARTIFACT_DIR/$zipname" . -x '.git*' 'README.md' '*placeholder')
+    (cd "$ak" && zip -qr9 "$ARTIFACT_DIR/$zipname" . -x '.git*' 'README.md' 'LICENSE')
     ok "Zip flashável: $ARTIFACT_DIR/$zipname"
-    warn "Revise as variáveis de partição em AnyKernel3/anykernel.sh (BLOCK, IS_SLOT_DEVICE etc.) antes de flashear."
+    if (( generic )); then
+        warn "AnyKernel3 genérico: revise BLOCK, IS_SLOT_DEVICE etc. em anykernel.sh antes de flashear."
+    fi
 }
 
 # ---------------------------------------------------------------------------
@@ -338,6 +394,7 @@ main() {
     setup_ksu
     if (( WITH_KSU )); then kmake olddefconfig; fi
     build
+    verify_symbols
     collect
     package_zip
     ok "Pronto."

@@ -31,6 +31,13 @@ O código do kernel fica em [`kernel/`](kernel), importado sem histórico de:
 
 Inclui KernelSU-Next, SUSFS e MemKernel (conforme o commit de origem).
 
+| Componente | Versão |
+|---|---|
+| KernelSU-Next | `33766` / `v3.4.2` — base legacy + UAPI 7 portada do `dev` (`27f6c02a`) |
+| SUSFS | `v2.4.0` — sincronizado com o susfs4ksu de 13/12/2026 (`cfa08c38`) |
+| Gerenciador compatível | KernelSU-Next `v3.4.2-411-g27f6c02a` (33766) ou mais novo com UAPI 7 |
+| Módulo SUSFS | [BRENE](https://github.com/rrr333nnn333/BRENE) v0.0.78 (aceita SUSFS 2.2.0–2.5.0) |
+
 Personalizações sobre a origem:
 
 - Nome do kernel (`CONFIG_LOCALVERSION`): `-prebuild-aarch64` → `5.4.304-prebuild-aarch64`
