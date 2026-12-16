@@ -59,7 +59,7 @@ Compilador padrão: **Neutron Clang 24** (release `06092026`), baixado automatic
 ./build.sh -k ~/kernel_xiaomi_sm7325 -t ~/clang --clean --lto thin --ksu --zip
 ```
 
-Os artefatos (`Image.gz`, `dtb`, `dtbo.img`, `config`, `build-info.txt`, `SHA256SUMS` e o zip) vão para `prebuilt/redwood-<data>/`. Veja todas as opções com `./build.sh --help`.
+Os artefatos (`Image.gz`, `dtb`, `dtbo.img`, `config`, `build-info.txt`, `SHA256SUMS` e o zip) vão para `prebuilt/prebuild-aarch64-redwood-<versão>-vX/` (ex.: `prebuild-aarch64-redwood-5.4.305-v1.zip`). O número `vX` sobe a cada build e fica salvo no arquivo `BUILD_NUMBER`. Veja todas as opções com `./build.sh --help`.
 
 ## GitHub Actions
 

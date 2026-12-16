@@ -31,6 +31,8 @@ ANYKERNEL_REPO="${ANYKERNEL_REPO:-https://github.com/osm0sis/AnyKernel3}"
 ANYKERNEL_BRANCH="${ANYKERNEL_BRANCH:-master}"
 KSU_SETUP_URL="${KSU_SETUP_URL:-https://raw.githubusercontent.com/tiann/KernelSU/main/kernel/setup.sh}"
 DIST_DIR="${DIST_DIR:-$SCRIPT_DIR/prebuilt}"
+BUILD_NUMBER_FILE="${BUILD_NUMBER_FILE:-$SCRIPT_DIR/BUILD_NUMBER}"  # último vX gerado
+BUILD_NUM="${BUILD_NUM:-}"                    # força o número (ex.: 7 → v7)
 
 CLEAN=0
 USE_CCACHE=1
@@ -81,7 +83,10 @@ Opções:
 
 Variáveis de ambiente equivalentes: KERNEL_DIR, OUT_DIR, DEFCONFIG,
 CONFIG_FRAGMENTS, JOBS, CLANG_DIR, TOOLCHAIN, NEUTRON_TAG, TOOLCHAINS_DIR, DIST_DIR, KBUILD_BUILD_USER, KBUILD_BUILD_HOST,
-KBUILD_COMPILER_STRING.
+KBUILD_COMPILER_STRING, BUILD_NUM (força o vX), BUILD_NUMBER_FILE.
+
+Nome do zip: prebuild-aarch64-<aparelho>-<versão do kernel>-vX.zip; o X sobe a cada
+build e fica salvo em BUILD_NUMBER.
 
 Exemplos:
   $(basename "$0") -k ~/kernel_xiaomi_sm7325 --clean --zip
@@ -313,10 +318,16 @@ collect() {
     local boot="$OUT_DIR/arch/arm64/boot"
     [[ -f "$boot/Image.gz" || -f "$boot/Image" ]] || die "Imagem do kernel não gerada."
 
-    local ver stamp
+    local ver kver last
     ver="$(kmake -s kernelrelease 2>/dev/null || echo unknown)"
-    stamp="$(date +%Y%m%d-%H%M)"
-    ARTIFACT_DIR="$DIST_DIR/$DEVICE-$stamp"
+    kver="$(kmake -s kernelversion 2>/dev/null || echo unknown)"
+    if [[ -z "$BUILD_NUM" ]]; then
+        last="$(tr -dc '0-9' < "$BUILD_NUMBER_FILE" 2>/dev/null || true)"
+        BUILD_NUM=$(( ${last:-0} + 1 ))
+    fi
+    BUILD_NAME="prebuild-aarch64-$DEVICE-$kver-v$BUILD_NUM"
+    ARTIFACT_DIR="$DIST_DIR/$BUILD_NAME"
+    rm -rf "$ARTIFACT_DIR"
     mkdir -p "$ARTIFACT_DIR"
 
     local f
@@ -364,6 +375,7 @@ collect() {
         echo "susfs=$(grep -m1 -oE 'SUSFS_VERSION "[^"]+"' "$KERNEL_DIR/include/linux/susfs.h" 2>/dev/null | cut -d'"' -f2)"
         echo "compiler=$(clang --version | head -n1)"
         echo "commit=$(git -C "$KERNEL_DIR" rev-parse --short HEAD 2>/dev/null || echo n/a)"
+        echo "build=v$BUILD_NUM"
         echo "date=$(date -u +%Y-%m-%dT%H:%M:%SZ)"
     } > "$ARTIFACT_DIR/build-info.txt"
     (cd "$ARTIFACT_DIR" && find . -maxdepth 1 -type f ! -name SHA256SUMS -printf '%P\n' \
@@ -407,7 +419,7 @@ package_zip() {
         die "anykernel.sh grava o dtbo, mas dtbo.img não foi gerado; o zip não daria boot."
     fi
 
-    local zipname="$DEVICE-$(basename "$ARTIFACT_DIR" | cut -d- -f2-).zip"
+    local zipname="$BUILD_NAME.zip"
     (cd "$ak" && zip -qr9 "$ARTIFACT_DIR/$zipname" . -x '.git*' 'README.md' 'LICENSE')
     ok "Zip flashável: $ARTIFACT_DIR/$zipname"
     if (( generic )); then
@@ -436,6 +448,8 @@ main() {
     verify_symbols
     collect
     package_zip
+    echo "$BUILD_NUM" > "$BUILD_NUMBER_FILE"
+    ok "Build v$BUILD_NUM registrado em $(basename "$BUILD_NUMBER_FILE")"
     ok "Pronto."
 }
 
