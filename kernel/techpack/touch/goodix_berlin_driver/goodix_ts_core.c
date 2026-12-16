@@ -1255,6 +1255,8 @@ static void goodix_ts_report_finger(struct goodix_ts_core *cd,
 	mutex_unlock(&dev->mutex);
 }
 
+static void goodix_ts_apply_report_rate(struct goodix_ts_core *cd);
+
 static int goodix_ts_request_handle(struct goodix_ts_core *cd,
 				    struct goodix_ts_event *ts_event)
 {
@@ -1264,8 +1266,11 @@ static int goodix_ts_request_handle(struct goodix_ts_core *cd,
 
 	if (ts_event->request_code == REQUEST_TYPE_CONFIG)
 		ret = goodix_send_ic_config(cd, CONFIG_TYPE_NORMAL);
-	else if (ts_event->request_code == REQUEST_TYPE_RESET)
+	else if (ts_event->request_code == REQUEST_TYPE_RESET) {
 		ret = hw_ops->reset(cd, GOODIX_NORMAL_RESET_DELAY_MS);
+		if (!ret)
+			goodix_ts_apply_report_rate(cd);
+	}
 	else
 		ts_info(dev, "can not handle request type 0x%x",
 			ts_event->request_code);
@@ -1835,6 +1840,21 @@ static int goodix_ts_suspend(struct goodix_ts_core *core_data)
  * goodix_ts_resume - Touchscreen resume function
  * Called by PM/FB/EARLYSUSPEN module to wakeup device
  */
+/*
+ * Prebuild-aarch64: taxa de amostragem do touch fixa no máximo (480 Hz).
+ * O IC volta para 240 Hz depois de reset/resume, então reaplica sempre.
+ * report_rate == 240 só quando o usuário escolhe via switch_report_rate.
+ */
+static void goodix_ts_apply_report_rate(struct goodix_ts_core *cd)
+{
+	if (!cd || !cd->hw_ops || !cd->hw_ops->switch_report_rate)
+		return;
+	if (cd->report_rate == 240)
+		return;
+	cd->report_rate = 480;
+	cd->hw_ops->switch_report_rate(cd, true);
+}
+
 static int goodix_ts_resume(struct goodix_ts_core *core_data)
 {
 	struct device *dev = core_data->bus->dev;
@@ -1870,6 +1890,8 @@ static int goodix_ts_resume(struct goodix_ts_core *core_data)
 	/* enable irq */
 	if (!core_data->gesture_type)
 		hw_ops->irq_enable(core_data, true);
+	/* touch em 480 Hz */
+	goodix_ts_apply_report_rate(core_data);
 	/* open esd */
 	goodix_ts_esd_on(core_data);
 	// ts_info(dev, "Resume end");
@@ -2226,6 +2248,7 @@ static int goodix_later_init_thread(void *data)
 	}
 
 	cd->init_stage = CORE_INIT_STAGE2;
+	goodix_ts_apply_report_rate(cd);
 	return 0;
 err_out:
 	cd->init_stage = CORE_INIT_FAIL;
@@ -2613,6 +2636,8 @@ static int goodix_ts_probe(struct platform_device *pdev)
 	core_data->init_stage = CORE_INIT_STAGE1;
 
 	/* Try start a thread to get config-bin info */
+	/* antes da thread de init: ela já envia comandos ao IC */
+	mutex_init(&core_data->cmd_lock);
 	goodix_start_later_init(core_data);
 
 	if (core_data->goodix_tp_class == NULL) {
@@ -2658,10 +2683,9 @@ static int goodix_ts_probe(struct platform_device *pdev)
 	init_completion(&core_data->pm_resume_completion);
 	core_data->tp_pm_suspend = false;
 	core_data->charger_status = -1;
-	core_data->report_rate = 240;
+	if (core_data->report_rate != 240)
+		core_data->report_rate = 480;
 
-
-	mutex_init(&core_data->cmd_lock);
 	ts_info(bus_interface->dev, "goodix_ts_core probe success");
 
 	return 0;
