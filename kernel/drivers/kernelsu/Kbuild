@@ -25,6 +25,7 @@ endif
 kernelsu-objs += policy/allowlist.o
 kernelsu-objs += policy/app_profile.o
 kernelsu-objs += policy/feature.o
+kernelsu-objs += policy/uid_policy.o
 
 kernelsu-objs += runtime/boot_event.o
 kernelsu-objs += runtime/ksud_integration.o
@@ -140,8 +141,9 @@ ifdef KSU_GIT_VERSION_VALID
 $(eval KSU_VERSION=$(shell expr 30000 + $(KSU_GIT_VERSION) + 289))
 $(info -- KernelSU-Next version: $(KSU_VERSION))
 else
-# Static in-tree import of KernelSU-Next legacy (commit e5f5ec99, tag v3.4.0-legacy)
-KSU_VERSION_FALLBACK := 33327
+# Static in-tree import of KernelSU-Next legacy (commit e5f5ec99) + UAPI 7 port
+# from dev (b810f4c6, 8dfaea1c); version matches manager dev 27f6c02a (v3.4.2)
+KSU_VERSION_FALLBACK := 33766
 $(info -- KernelSU-Next version fallback: $(KSU_VERSION_FALLBACK))
 KSU_VERSION := $(KSU_VERSION_FALLBACK)
 endif
@@ -160,7 +162,7 @@ ccflags-y += -DKSU_VERSION=$(KSU_VERSION)
 ifdef KSU_GIT_VERSION_VALID
 $(eval KSU_VERSION_TAG=$(KSU_GIT_TAG))
 else
-KSU_VERSION_TAG_FALLBACK := v3.4.0-legacy
+KSU_VERSION_TAG_FALLBACK := v3.4.2
 KSU_VERSION_TAG=$(KSU_VERSION_TAG_FALLBACK)
 endif
 
