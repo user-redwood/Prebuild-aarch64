@@ -33,7 +33,7 @@ Inclui KernelSU-Next, SUSFS e MemKernel (conforme o commit de origem).
 
 Personalizações sobre a origem:
 
-- Nome do kernel (`CONFIG_LOCALVERSION`): `-prebuild-aarch64-v1` → `5.4.304-prebuild-aarch64-v1`
+- Nome do kernel (`CONFIG_LOCALVERSION`): `-prebuild-aarch64` → `5.4.304-prebuild-aarch64`
 - `EXTRAVERSION` do `kernel/Makefile`: removido o `-openela`
 - Texto do compilador em `/proc/version`: `Prebuild Clang` (variável `KBUILD_COMPILER_STRING`, padrão no `build.sh`)
 
