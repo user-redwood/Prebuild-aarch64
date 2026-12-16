@@ -26,7 +26,7 @@ O código do kernel fica em [`kernel/`](kernel), importado sem histórico de:
 | Origem | https://github.com/joao-lisa/kernel-redwood |
 | Branch | `17.0` |
 | Commit | `efb394d8974fb00d3bfa6a03c52ce142c537da68` |
-| Versão | Linux 5.4 (QGKI) |
+| Versão | Linux 5.4.304 (QGKI) |
 | Config | `vendor/xiaomi-qgki_defconfig` + `vendor/redwood.config` |
 
 Inclui KernelSU-Next, SUSFS e MemKernel (conforme o commit de origem).
