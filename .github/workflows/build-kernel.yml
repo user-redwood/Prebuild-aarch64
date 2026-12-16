@@ -31,8 +31,8 @@ concurrency:
   cancel-in-progress: true
 
 env:
-  KBUILD_BUILD_USER: redwood
-  KBUILD_BUILD_HOST: prebuild
+  KBUILD_BUILD_USER: whyGOTAO
+  KBUILD_BUILD_HOST: aarch64
   KBUILD_COMPILER_STRING: Prebuild Clang
   CCACHE_DIR: ${{ github.workspace }}/.ccache
   CCACHE_SIZE: 4G

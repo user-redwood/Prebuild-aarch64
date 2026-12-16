@@ -19,8 +19,8 @@ DEFCONFIG="${DEFCONFIG:-}"                   # vazio = autodetectar
 CONFIG_FRAGMENTS="${CONFIG_FRAGMENTS:-}"     # ex.: "vendor/debugfs.config vendor/redwood.config"
 JOBS="${JOBS:-$(nproc --all)}"
 CLANG_DIR="${CLANG_DIR:-}"                   # vazio = usar clang do sistema
-KBUILD_BUILD_USER="${KBUILD_BUILD_USER:-redwood}"
-KBUILD_BUILD_HOST="${KBUILD_BUILD_HOST:-prebuild}"
+KBUILD_BUILD_USER="${KBUILD_BUILD_USER:-whyGOTAO}"
+KBUILD_BUILD_HOST="${KBUILD_BUILD_HOST:-aarch64}"
 KBUILD_COMPILER_STRING="${KBUILD_COMPILER_STRING:-Prebuild Clang}"  # texto do compilador em /proc/version
 ANYKERNEL_REPO="${ANYKERNEL_REPO:-https://github.com/osm0sis/AnyKernel3}"
 ANYKERNEL_BRANCH="${ANYKERNEL_BRANCH:-master}"
