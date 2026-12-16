@@ -16,8 +16,13 @@ on:
         description: "Build limpo (ignora o cache do ccache)"
         type: boolean
         default: false
+      toolchain:
+        description: "Compilador"
+        type: choice
+        options: [neutron, system]
+        default: neutron
       toolchain_url:
-        description: "URL de um Clang em .tar.gz (vazio = clang do Ubuntu)"
+        description: "URL de outro Clang (.tar.gz/.tar.xz/.tar.zst); sobrepõe a opção acima"
         type: string
         default: ""
   push:
@@ -36,6 +41,8 @@ env:
   KBUILD_COMPILER_STRING: Prebuild Clang
   CCACHE_DIR: ${{ github.workspace }}/.ccache
   CCACHE_SIZE: 4G
+  NEUTRON_TAG: "06092026"
+  TOOLCHAINS_DIR: ${{ github.workspace }}/.toolchains
 
 jobs:
   build:
@@ -56,17 +63,26 @@ jobs:
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y --no-install-recommends \
-            clang lld llvm bc bison flex make perl python3 git cpio zip ccache \
+            clang lld llvm bc bison flex make perl python3 git cpio zip zstd ccache \
             libssl-dev libelf-dev binutils-aarch64-linux-gnu binutils-arm-linux-gnueabi
 
       - name: Baixar toolchain personalizado
         if: ${{ github.event.inputs.toolchain_url != '' }}
         run: |
           mkdir -p "$RUNNER_TEMP/clang"
-          curl -fsSL "${{ github.event.inputs.toolchain_url }}" | tar -xz -C "$RUNNER_TEMP/clang"
+          curl -fsSL -o "$RUNNER_TEMP/clang.tar" "${{ github.event.inputs.toolchain_url }}"
+          tar -xaf "$RUNNER_TEMP/clang.tar" -C "$RUNNER_TEMP/clang" \
+            || tar --zstd -xf "$RUNNER_TEMP/clang.tar" -C "$RUNNER_TEMP/clang"
           # aceita tarball com ou sem diretório raiz
           dir="$(dirname "$(find "$RUNNER_TEMP/clang" -path '*/bin/clang' | head -n1)")/.."
           echo "CLANG_DIR=$(realpath "$dir")" >> "$GITHUB_ENV"
+
+      - name: Restaurar Neutron Clang
+        if: ${{ github.event.inputs.toolchain_url == '' && github.event.inputs.toolchain != 'system' }}
+        uses: actions/cache@v4
+        with:
+          path: .toolchains
+          key: neutron-clang-${{ env.NEUTRON_TAG }}
 
       - name: Restaurar ccache
         if: ${{ github.event.inputs.clean != 'true' }}
@@ -83,6 +99,7 @@ jobs:
           # Em push de tag os inputs vêm vazios: gera o zip por padrão
           [[ "${{ github.event.inputs.zip }}" != "false" ]] && args+=(--zip)
           [[ -n "${CLANG_DIR:-}" ]] && args+=(-t "$CLANG_DIR")
+          [[ "${{ github.event.inputs.toolchain }}" == "system" ]] && args+=(--system-clang)
           ./build.sh "${args[@]}"
           ccache -s || true
 

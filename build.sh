@@ -18,7 +18,11 @@ OUT_DIR="${OUT_DIR:-}"                       # padrão: $KERNEL_DIR/out
 DEFCONFIG="${DEFCONFIG:-}"                   # vazio = autodetectar
 CONFIG_FRAGMENTS="${CONFIG_FRAGMENTS:-}"     # ex.: "vendor/debugfs.config vendor/redwood.config"
 JOBS="${JOBS:-$(nproc --all)}"
-CLANG_DIR="${CLANG_DIR:-}"                   # vazio = usar clang do sistema
+CLANG_DIR="${CLANG_DIR:-}"                   # vazio = usar TOOLCHAIN
+TOOLCHAIN="${TOOLCHAIN:-neutron}"            # neutron | system
+NEUTRON_TAG="${NEUTRON_TAG:-06092026}"       # release do Neutron Clang (fixa = builds reproduzíveis)
+NEUTRON_URL="${NEUTRON_URL:-https://github.com/Neutron-Toolchains/clang-build-catalogue/releases/download}"
+TOOLCHAINS_DIR="${TOOLCHAINS_DIR:-$HOME/toolchains}"
 KBUILD_BUILD_USER="${KBUILD_BUILD_USER:-whyGOTAO}"
 KBUILD_BUILD_HOST="${KBUILD_BUILD_HOST:-aarch64}"
 KBUILD_COMPILER_STRING="${KBUILD_COMPILER_STRING:-Prebuild Clang}"  # texto do compilador em /proc/version
@@ -62,7 +66,9 @@ Opções:
   -d, --defconfig NOME    Defconfig a usar (padrão: autodetectar *${DEVICE}*)
   -f, --fragment ARQ      Fragmento de config extra (pode repetir)
   -j, --jobs N            Jobs paralelos (padrão: $JOBS)
-  -t, --toolchain DIR     Diretório do Clang (contendo bin/clang)
+  -t, --toolchain DIR     Diretório de um Clang próprio (contendo bin/clang)
+      --neutron-tag TAG   Release do Neutron Clang (padrão: $NEUTRON_TAG; "latest" = mais nova)
+      --system-clang      Usa o clang instalado no sistema em vez do Neutron
   -c, --clean             Apaga o diretório de saída antes de compilar
       --lto MODO          Força LTO: none | thin | full
       --ksu               Integra KernelSU antes de compilar
@@ -74,7 +80,7 @@ Opções:
   -h, --help              Mostra esta ajuda
 
 Variáveis de ambiente equivalentes: KERNEL_DIR, OUT_DIR, DEFCONFIG,
-CONFIG_FRAGMENTS, JOBS, CLANG_DIR, DIST_DIR, KBUILD_BUILD_USER, KBUILD_BUILD_HOST,
+CONFIG_FRAGMENTS, JOBS, CLANG_DIR, TOOLCHAIN, NEUTRON_TAG, TOOLCHAINS_DIR, DIST_DIR, KBUILD_BUILD_USER, KBUILD_BUILD_HOST,
 KBUILD_COMPILER_STRING.
 
 Exemplos:
@@ -101,6 +107,8 @@ while [[ $# -gt 0 ]]; do
         --menuconfig)      MENUCONFIG=1; shift ;;
         --savedefconfig)   SAVE_DEFCONFIG=1; shift ;;
         --no-ccache)       USE_CCACHE=0; shift ;;
+        --neutron-tag)     NEUTRON_TAG="$2"; shift 2 ;;
+        --system-clang)    TOOLCHAIN=system; shift ;;
         -v|--verbose)      VERBOSE=1; shift ;;
         -h|--help)         usage; exit 0 ;;
         *)                 usage >&2; die "Opção desconhecida: $1" ;;
@@ -123,7 +131,38 @@ LOG_FILE="$OUT_DIR/build-$(date +%Y%m%d-%H%M%S).log"
 # ---------------------------------------------------------------------------
 # Toolchain
 # ---------------------------------------------------------------------------
+# Baixa (uma vez) o Neutron Clang para $TOOLCHAINS_DIR e define CLANG_DIR
+fetch_neutron() {
+    if [[ "$NEUTRON_TAG" == latest ]]; then
+        NEUTRON_TAG="$(curl -fsSL https://raw.githubusercontent.com/Neutron-Toolchains/clang-build-catalogue/main/latest.txt \
+            | grep -oE '^[0-9]{8}$' | head -n1)" || true
+        [[ -n "$NEUTRON_TAG" ]] || die "Não consegui descobrir a release mais nova do Neutron Clang"
+    fi
+    local dir="$TOOLCHAINS_DIR/neutron-clang-$NEUTRON_TAG"
+    if [[ ! -x "$dir/bin/clang" ]]; then
+        command -v curl >/dev/null 2>&1 || die "Dependência ausente: curl"
+        command -v zstd >/dev/null 2>&1 || die "Dependência ausente: zstd"
+        info "Baixando Neutron Clang $NEUTRON_TAG..."
+        local tmp="$dir.tmp"
+        rm -rf "$tmp" && mkdir -p "$tmp"
+        curl -fSL --retry 3 -o "$tmp/clang.tar.zst" \
+            "$NEUTRON_URL/$NEUTRON_TAG/neutron-clang-$NEUTRON_TAG.tar.zst"
+        tar --zstd -xf "$tmp/clang.tar.zst" -C "$tmp"
+        rm -f "$tmp/clang.tar.zst"
+        [[ -x "$tmp/bin/clang" ]] || die "Pacote do Neutron Clang sem bin/clang"
+        rm -rf "$dir" && mv "$tmp" "$dir"
+    fi
+    CLANG_DIR="$dir"
+}
+
 setup_toolchain() {
+    if [[ -z "$CLANG_DIR" ]]; then
+        case "$TOOLCHAIN" in
+            neutron) fetch_neutron ;;
+            system)  ;;
+            *) die "TOOLCHAIN deve ser neutron ou system" ;;
+        esac
+    fi
     if [[ -n "$CLANG_DIR" ]]; then
         [[ -x "$CLANG_DIR/bin/clang" ]] || die "clang não encontrado em $CLANG_DIR/bin"
         export PATH="$CLANG_DIR/bin:$PATH"

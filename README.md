@@ -26,7 +26,7 @@ O código do kernel fica em [`kernel/`](kernel), importado sem histórico de:
 | Origem | https://github.com/joao-lisa/kernel-redwood |
 | Branch | `17.0` |
 | Commit | `efb394d8974fb00d3bfa6a03c52ce142c537da68` |
-| Versão | Linux 5.4.304 (QGKI) |
+| Versão | Linux 5.4.305 (QGKI) — atualizado da origem (5.4.304) com o [OpenELA kernel-lts](https://github.com/openela/kernel-lts) `v5.4.305-openela` |
 | Config | `vendor/xiaomi-qgki_defconfig` + `vendor/redwood.config` |
 
 Inclui KernelSU-Next, SUSFS e MemKernel (conforme o commit de origem).
@@ -46,7 +46,9 @@ Personalizações sobre a origem:
 
 ## Build
 
-Requisitos: `clang`/LLVM (com `ld.lld`), `make`, `bc`, `bison`, `flex`, `perl`, `python3`, `git`, `cpio`; opcionais: `ccache`, `zip`.
+Requisitos: `make`, `bc`, `bison`, `flex`, `perl`, `python3`, `git`, `cpio`, `curl`, `zstd`; opcionais: `ccache`, `zip`.
+
+Compilador padrão: **Neutron Clang 24** (release `06092026`), baixado automaticamente para `~/toolchains/` na primeira execução. Use `--neutron-tag latest` para a release mais nova, `-t DIR` para outro Clang ou `--system-clang` para o do sistema.
 
 ```bash
 # Build simples (código do kernel em ./kernel, defconfig *redwood* autodetectado)
@@ -65,7 +67,7 @@ O workflow [`build-kernel.yml`](.github/workflows/build-kernel.yml) compila o ke
 - **Manual:** aba *Actions* → *Build kernel* → *Run workflow* (opções: LTO, zip, build limpo, URL de toolchain).
 - **Release:** ao enviar uma tag `v*` (ex.: `git tag v1 && git push origin v1`), compila e publica o zip numa release.
 
-Os artefatos ficam disponíveis por 30 dias na página da execução. Usa o clang do Ubuntu 24.04 (18.x) por padrão, com ccache entre execuções.
+Os artefatos ficam disponíveis por 30 dias na página da execução. Usa o Neutron Clang por padrão (em cache entre execuções), com opção de usar o clang do Ubuntu; ccache entre execuções.
 
 ## Licença
 
