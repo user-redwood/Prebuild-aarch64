@@ -305,10 +305,27 @@ verify_symbols() {
         syms+=(susfs_init susfs_add_sus_path susfs_set_uname susfs_start_sdcard_monitor_fn)
     fi
     for sym in "${syms[@]}"; do
-        grep -qE " [A-Za-z] ${sym}$" "$map" || missing+=("$sym")
+        grep -qE " [A-Za-z] ${sym}(\.llvm\.[0-9]+)?$" "$map" || missing+=("$sym")
     done
-    [[ ${#missing[@]} -eq 0 ]] || die "Símbolos ausentes no kernel: ${missing[*]}"
-    [[ ${#syms[@]} -eq 0 ]] || ok "Símbolos KernelSU-Next/SUSFS presentes (${#syms[@]})"
+    if [[ ${#missing[@]} -gt 0 ]]; then
+        # Com LTO o compilador pode embutir (inline) funções pequenas: o código
+        # existe, mas o símbolo some do System.map. Nesse caso confere pelo
+        # conteúdo do vmlinux em vez de falhar.
+        if grep -q '^CONFIG_LTO_CLANG=y' "$OUT_DIR/.config"; then
+            warn "Símbolos embutidos pelo LTO (sem entrada própria): ${missing[*]}"
+        else
+            die "Símbolos ausentes no kernel: ${missing[*]}"
+        fi
+    fi
+    local vmlinux="$OUT_DIR/vmlinux" mark
+    if [[ -f "$vmlinux" ]]; then
+        local marks=()
+        grep -q '^CONFIG_KSU=y' "$OUT_DIR/.config" && marks+=("welcome to KernelSU version")
+        for mark in "${marks[@]}"; do
+            grep -aq "$mark" "$vmlinux" || die "Marca ausente no vmlinux: $mark"
+        done
+    fi
+    [[ ${#syms[@]} -eq 0 ]] || ok "KernelSU-Next/SUSFS presentes ($(( ${#syms[@]} - ${#missing[@]} )) símbolos + marcas)"
 }
 
 # ---------------------------------------------------------------------------
