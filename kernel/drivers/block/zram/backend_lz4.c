@@ -46,6 +46,8 @@ static int lz4_setup_params(struct zcomp_params *params)
 		return -EINVAL;
 	}
 	params->drv_data = dict_stream;
+	pr_info("zram: lz4: Dictionary size of %zu bytes has been loaded!\n",
+		params->dict_sz);
 
 	return 0;
 }
