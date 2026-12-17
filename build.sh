@@ -402,7 +402,7 @@ collect() {
 }
 
 write_banner() {
-    # Gera o banner do flash com logo Arch detalhado, centralizado e infos
+    # Gera o banner do flash com logo Arch detalhado ao lado das infos
     # dinâmicas (versão do kernel, build vX, data, compilador).
     # BANNER_COLOR=1 adiciona cor ANSI (só renderiza em alguns recoveries).
     local ak="$1"
@@ -425,44 +425,42 @@ bd   = os.environ.get("BDATE", "")
 comp = os.environ.get("COMPILER", "Clang")
 color = os.environ.get("COLOR", "0") == "1"
 
-W = 56
+W = 60
 inner = W - 2
-def fr():   return "+" + "=" * inner + "+"
-def cen(s):
-    s = s[:inner]; pad = inner - len(s); l = pad // 2
-    return "|" + " " * l + s + " " * (pad - l) + "|"
-def lft(s, m):
-    s = (" " * m + s)[:inner]
+def fr():       return "+" + "=" * inner + "+"
+def row(s=""):
+    s = s[:inner]
     return "|" + s + " " * (inner - len(s)) + "|"
 
 logo = [
-    "       /\\",
-    "      /  \\",
-    "     /    \\",
-    "    /  /\\  \\",
-    "   /  /  \\  \\",
-    "  /  / /\\ \\  \\",
-    " /  / /  \\ \\  \\",
-    "/__/ /____\\ \\__\\",
+    "      /\\",
+    "     /  \\",
+    "    /    \\",
+    "   /  /\\  \\",
+    "  /  /  \\  \\",
+    " /  / /\\ \\  \\",
+    "/  / /  \\ \\  \\",
+    "/__/ /__\\ \\__\\",
 ]
 lw = max(len(l) for l in logo)
 logo = [l.ljust(lw) for l in logo]
-lmargin = max(0, (inner - lw) // 2)
 
-info = [
+right = [
+    "",
+    "PREBUILD  -  aarch64",
+    "",
     "Device : POCO X5 Pro 5G ({})".format(dev),
     "Kernel : Linux {}".format(kver),
-    "Root   : KernelSU-Next + SUSFS",
     "Build  : v{}  -  {}".format(bv, bd),
     "Clang  : {}".format(comp),
+    "Root   : KernelSU-Next + SUSFS",
 ]
-imargin = max(0, (inner - max(len(x) for x in info)) // 2)
 
-rows = [fr(), cen()]
-rows += [lft(l, lmargin) for l in logo]
-rows += [cen(), cen("PREBUILD  -  aarch64"), cen()]
-rows += [lft(i, imargin) for i in info]
-rows += [cen(), fr()]
+rows = [fr(), row()]
+for i, l in enumerate(logo):
+    r = right[i] if i < len(right) else ""
+    rows.append(row("  " + l + "    " + r))
+rows += [row(), fr()]
 
 if color:
     rows = ["\033[1;36m" + r + "\033[0m" for r in rows]
