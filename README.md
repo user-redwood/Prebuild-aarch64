@@ -1,8 +1,6 @@
-# VORTEX
+# Prebuild-aarch64
 
-Kernel custom **VORTEX** para o **POCO X5 Pro 5G** (`redwood`).
-
-> Repositório: `Prebuild-aarch64`. O kernel se identifica como **VORTEX** no banner do instalador, nas mensagens de flash e no `kernel.string` (lido pelo Franco Kernel Manager / KernelSU).
+Kernel custom para o **POCO X5 Pro 5G** (`redwood`).
 
 ## Alvo
 
@@ -17,7 +15,7 @@ Kernel custom **VORTEX** para o **POCO X5 Pro 5G** (`redwood`).
 
 ## Status
 
-Versão atual: **VORTEX v5** (contagem reiniciada em v1 no rebrand). Mesma base já testada no aparelho (LineageOS 24 / Android 17): boot, root (KernelSU-Next "Em execução", modo de hook Manual), SUSFS v2.4.0, módulos carregando no boot normal e touch em 480 Hz. Adições desde o rebrand: TTL/hop-limit fixo in-kernel, banner Arch e instalador personalizado.
+Versão atual: **v5** (contagem reiniciada em v1). Mesma base já testada no aparelho (LineageOS 24 / Android 17): boot, root (KernelSU-Next "Em execução", modo de hook Manual), SUSFS v2.4.0, módulos carregando no boot normal e touch em 480 Hz. Adições recentes: TTL/hop-limit fixo in-kernel, banner Arch e instalador personalizado.
 
 ## Código-fonte
 
@@ -77,16 +75,15 @@ dmesg | grep -E "stat init.rc|append done|on_boot_completed"  # rc do KernelSU a
 
 ## Histórico
 
-### Série VORTEX (contagem reiniciada em v1)
+### Série atual (contagem reiniciada em v1)
 
 | Versão | Mudanças |
 |---|---|
 | v1 | Build do zero com a contagem reiniciada; **TTL/hop-limit fixo** in-kernel; banner Arch ao lado das infos; KernelSU-Next + SUSFS |
 | v2 | Instalador oculta os caminhos `/dev/block/by-name/*` e mostra rótulos por partição |
-| v3 / v4 | Ajuste do texto do instalador (`» …: flash boot/dtbo/vendor boot`) |
-| v5 | **Rebrand VORTEX**: nome no banner, nas mensagens de flash, no `kernel.string` e no nome do zip (`vortex-redwood-<versão>-vX.zip`) |
+| v3 / v4 | Ajuste do texto do instalador (`» Prebuild: flash boot/dtbo/vendor boot`) |
 
-### Série inicial (antes do rebrand, nome `prebuild-aarch64`)
+### Série inicial (`prebuild-aarch64`)
 
 | Versão | Mudanças |
 |---|---|
@@ -110,7 +107,7 @@ Compilador padrão: **Neutron Clang 24** (release `06092026`), baixado automatic
 ./build.sh -k ~/kernel_xiaomi_sm7325 -t ~/clang --clean --lto thin --ksu --zip
 ```
 
-Os artefatos (`Image.gz`, `dtb`, `dtbo.img`, `config`, `build-info.txt`, `SHA256SUMS` e o zip) vão para `prebuilt/vortex-redwood-<versão>-vX/` (ex.: `vortex-redwood-5.4.305-v5.zip`). O número `vX` sobe a cada build e fica salvo no arquivo `BUILD_NUMBER`. Veja todas as opções com `./build.sh --help`.
+Os artefatos (`Image.gz`, `dtb`, `dtbo.img`, `config`, `build-info.txt`, `SHA256SUMS` e o zip) vão para `prebuilt/prebuild-aarch64-redwood-<versão>-vX/` (ex.: `prebuild-aarch64-redwood-5.4.305-v5.zip`). O número `vX` sobe a cada build e fica salvo no arquivo `BUILD_NUMBER`. Veja todas as opções com `./build.sh --help`.
 
 ## GitHub Actions
 

@@ -26,7 +26,7 @@ TOOLCHAINS_DIR="${TOOLCHAINS_DIR:-$HOME/toolchains}"
 KBUILD_BUILD_USER="${KBUILD_BUILD_USER:-whyGOTAO}"
 KBUILD_BUILD_HOST="${KBUILD_BUILD_HOST:-aarch64}"
 KBUILD_COMPILER_STRING="${KBUILD_COMPILER_STRING:-}"  # vazio = nome real do compilador em /proc/version
-KERNEL_STRING="${KERNEL_STRING:-VORTEX  |  KernelSU-Next + SUSFS  |  POCO X5 Pro 5G (redwood)}"
+KERNEL_STRING="${KERNEL_STRING:-KernelSU-Next + SUSFS  |  POCO X5 Pro 5G (redwood)}"
 ANYKERNEL_REPO="${ANYKERNEL_REPO:-https://github.com/osm0sis/AnyKernel3}"
 ANYKERNEL_BRANCH="${ANYKERNEL_BRANCH:-master}"
 KSU_SETUP_URL="${KSU_SETUP_URL:-https://raw.githubusercontent.com/tiann/KernelSU/main/kernel/setup.sh}"
@@ -85,7 +85,7 @@ Variáveis de ambiente equivalentes: KERNEL_DIR, OUT_DIR, DEFCONFIG,
 CONFIG_FRAGMENTS, JOBS, CLANG_DIR, TOOLCHAIN, NEUTRON_TAG, TOOLCHAINS_DIR, DIST_DIR, KBUILD_BUILD_USER, KBUILD_BUILD_HOST,
 KBUILD_COMPILER_STRING, BUILD_NUM (força o vX), BUILD_NUMBER_FILE.
 
-Nome do zip: vortex-<aparelho>-<versão do kernel>-vX.zip; o X sobe a cada
+Nome do zip: prebuild-aarch64-<aparelho>-<versão do kernel>-vX.zip; o X sobe a cada
 build e fica salvo em BUILD_NUMBER.
 
 Exemplos:
@@ -342,7 +342,7 @@ collect() {
         last="$(tr -dc '0-9' < "$BUILD_NUMBER_FILE" 2>/dev/null || true)"
         BUILD_NUM=$(( ${last:-0} + 1 ))
     fi
-    BUILD_NAME="vortex-$DEVICE-$kver-v$BUILD_NUM"
+    BUILD_NAME="prebuild-aarch64-$DEVICE-$kver-v$BUILD_NUM"
     ARTIFACT_DIR="$DIST_DIR/$BUILD_NAME"
     rm -rf "$ARTIFACT_DIR"
     mkdir -p "$ARTIFACT_DIR"
@@ -447,7 +447,7 @@ logo = [l.ljust(lw) for l in logo]
 
 info = [
     "",
-    "VORTEX  -  aarch64",
+    "PREBUILD  -  aarch64",
     "",
     "Device : POCO X5 Pro 5G ({})".format(dev),
     "Kernel : Linux {}".format(kver),
