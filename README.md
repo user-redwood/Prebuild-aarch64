@@ -15,7 +15,7 @@ Kernel custom para o **POCO X5 Pro 5G** (`redwood`).
 
 ## Status
 
-Versão atual: **v5** (contagem reiniciada em v1). Mesma base já testada no aparelho (LineageOS 24 / Android 17): boot, root (KernelSU-Next "Em execução", modo de hook Manual), SUSFS v2.4.0, módulos carregando no boot normal e touch em 480 Hz. Adições recentes: TTL/hop-limit fixo in-kernel, banner Arch e instalador personalizado.
+Versão atual: **v9**, testada no aparelho (LineageOS 24 / Android 17): boot normal, root (KernelSU-Next "Em execução", modo de hook Manual), SUSFS v2.4.0, módulos carregando no boot, touch em 480 Hz, **dados móveis ok**, **NoMount** detectado e **zram em zstd**. Recursos recentes: TTL/hop-limit fixo in-kernel (só TCP/UDP), zram zstd, subsistema NoMount (redirecionamento VFS sem mount), banner Arch e instalador personalizado.
 
 ## Código-fonte
 
@@ -82,6 +82,10 @@ dmesg | grep -E "stat init.rc|append done|on_boot_completed"  # rc do KernelSU a
 | v1 | Build do zero com a contagem reiniciada; **TTL/hop-limit fixo** in-kernel; banner Arch ao lado das infos; KernelSU-Next + SUSFS |
 | v2 | Instalador oculta os caminhos `/dev/block/by-name/*` e mostra rótulos por partição |
 | v3 / v4 | Ajuste do texto do instalador (`» Prebuild: flash boot/dtbo/vendor boot`) |
+| v5 / v6 | Ajustes de identidade; nome do instalador e `CONFIG_LOCALVERSION` mantidos como `prebuild-aarch64` |
+| v7 | zram passa a usar **zstd** por padrão (mais RAM efetiva) |
+| v8 | **Corrige dados móveis**: TTL fixo só em TCP/UDP, sem tocar em ICMP/ICMPv6/NDP |
+| v9 | Integra o **NoMount** (subsistema de redirecionamento VFS sem mount) |
 
 ### Série inicial (`prebuild-aarch64`)
 
