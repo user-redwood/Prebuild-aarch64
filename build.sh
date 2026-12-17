@@ -401,6 +401,77 @@ collect() {
     ok "Artefatos em $ARTIFACT_DIR"
 }
 
+write_banner() {
+    # Gera o banner do flash com logo Arch detalhado, centralizado e infos
+    # dinâmicas (versão do kernel, build vX, data, compilador).
+    # BANNER_COLOR=1 adiciona cor ANSI (só renderiza em alguns recoveries).
+    local ak="$1"
+    command -v python3 >/dev/null 2>&1 || { warn "python3 ausente; mantendo banner do template"; return 0; }
+    local kver comp
+    kver="$(kmake -s kernelversion 2>/dev/null || echo '?')"
+    comp="$(basename "${CLANG_DIR:-}")"
+    case "$comp" in
+        neutron-clang-*) comp="Neutron ${comp#neutron-clang-}" ;;
+        ""|".") comp="Clang" ;;
+    esac
+    DEVICE="$DEVICE" KVER="$kver" BUILDV="$BUILD_NUM" BDATE="$(date +%Y-%m-%d)" \
+    COMPILER="$comp" COLOR="${BANNER_COLOR:-0}" python3 - "$ak/banner" <<'PYEOF'
+import os, sys
+out = sys.argv[1]
+dev  = os.environ.get("DEVICE", "redwood")
+kver = os.environ.get("KVER", "?")
+bv   = os.environ.get("BUILDV", "?")
+bd   = os.environ.get("BDATE", "")
+comp = os.environ.get("COMPILER", "Clang")
+color = os.environ.get("COLOR", "0") == "1"
+
+W = 56
+inner = W - 2
+def fr():   return "+" + "=" * inner + "+"
+def cen(s):
+    s = s[:inner]; pad = inner - len(s); l = pad // 2
+    return "|" + " " * l + s + " " * (pad - l) + "|"
+def lft(s, m):
+    s = (" " * m + s)[:inner]
+    return "|" + s + " " * (inner - len(s)) + "|"
+
+logo = [
+    "       /\\",
+    "      /  \\",
+    "     /    \\",
+    "    /  /\\  \\",
+    "   /  /  \\  \\",
+    "  /  / /\\ \\  \\",
+    " /  / /  \\ \\  \\",
+    "/__/ /____\\ \\__\\",
+]
+lw = max(len(l) for l in logo)
+logo = [l.ljust(lw) for l in logo]
+lmargin = max(0, (inner - lw) // 2)
+
+info = [
+    "Device : POCO X5 Pro 5G ({})".format(dev),
+    "Kernel : Linux {}".format(kver),
+    "Root   : KernelSU-Next + SUSFS",
+    "Build  : v{}  -  {}".format(bv, bd),
+    "Clang  : {}".format(comp),
+]
+imargin = max(0, (inner - max(len(x) for x in info)) // 2)
+
+rows = [fr(), cen()]
+rows += [lft(l, lmargin) for l in logo]
+rows += [cen(), cen("PREBUILD  -  aarch64"), cen()]
+rows += [lft(i, imargin) for i in info]
+rows += [cen(), fr()]
+
+if color:
+    rows = ["\033[1;36m" + r + "\033[0m" for r in rows]
+with open(out, "w") as f:
+    f.write("\n".join(rows) + "\n")
+PYEOF
+    ok "Banner gerado (kernel $kver, v$BUILD_NUM, $comp${BANNER_COLOR:+, cor})"
+}
+
 package_zip() {
     (( MAKE_ZIP )) || return 0
     local ak="$OUT_DIR/AnyKernel3"
@@ -422,6 +493,9 @@ package_zip() {
             "$ak/anykernel.sh"
     fi
     sed -i "s/^kernel.string=.*/kernel.string=${KERNEL_STRING}/" "$ak/anykernel.sh"
+
+    # Gera o banner dinâmico (versão/vX/data/compilador reais)
+    write_banner "$ak"
 
     # Uma imagem só: Image (como o script da árvore), senão Image.gz
     if [[ -f "$ARTIFACT_DIR/Image" ]]; then
