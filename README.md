@@ -1,6 +1,8 @@
-# Prebuild-aarch64
+# VORTEX
 
-Kernel privado para o **POCO X5 Pro 5G** (`redwood`).
+Kernel custom **VORTEX** para o **POCO X5 Pro 5G** (`redwood`).
+
+> Repositório: `Prebuild-aarch64`. O kernel se identifica como **VORTEX** no banner do instalador, nas mensagens de flash e no `kernel.string` (lido pelo Franco Kernel Manager / KernelSU).
 
 ## Alvo
 
@@ -15,7 +17,7 @@ Kernel privado para o **POCO X5 Pro 5G** (`redwood`).
 
 ## Status
 
-Versão atual: **v7**, testada no aparelho (LineageOS 24 / Android 17): boot, root (KernelSU-Next "Em execução", modo de hook Manual), SUSFS v2.4.0, módulos carregando no boot normal e touch em 480 Hz.
+Versão atual: **VORTEX v5** (contagem reiniciada em v1 no rebrand). Mesma base já testada no aparelho (LineageOS 24 / Android 17): boot, root (KernelSU-Next "Em execução", modo de hook Manual), SUSFS v2.4.0, módulos carregando no boot normal e touch em 480 Hz. Adições desde o rebrand: TTL/hop-limit fixo in-kernel, banner Arch e instalador personalizado.
 
 ## Código-fonte
 
@@ -53,6 +55,7 @@ Personalizações sobre a origem:
 | CPU | Governor padrão `schedutil` (antes `performance`) |
 | Depuração | Desligados `DEBUG_PREEMPT`, `DEBUG_LIST`, `BUG_ON_DATA_CORRUPTION` e `DEBUG_BUGVERBOSE` |
 | Rede | Fila **CAKE** como padrão em todas as interfaces (`CONFIG_DEFAULT_CAKE`); TCP BBR |
+| Rede (TTL) | **TTL/hop-limit fixo** (`nf_ttl_fix`): hook netfilter in-kernel que força TTL=65 (IPv4) e hop-limit=65 (IPv6) na saída, para mascarar tethering. Controle em `/sys/module/nf_ttl_fix/parameters/ttl_value` (0 = desliga) |
 | zram | LZ4 por padrão; aceita dicionário LZ4 via `algorithm_params` (`dict=`), com log ao carregar |
 | Touch | Goodix GT9916R (`goodix_berlin_driver`) fixo em **480 Hz**, reaplicado após inicialização, resume e reset; `switch_report_rate` com `0` volta a 240 Hz até reiniciar |
 | KernelSU-Next | Log `handle_setresuid` (a cada app aberto) só com `CONFIG_KSU_DEBUG` |
@@ -74,13 +77,24 @@ dmesg | grep -E "stat init.rc|append done|on_boot_completed"  # rc do KernelSU a
 
 ## Histórico
 
+### Série VORTEX (contagem reiniciada em v1)
+
+| Versão | Mudanças |
+|---|---|
+| v1 | Build do zero com a contagem reiniciada; **TTL/hop-limit fixo** in-kernel; banner Arch ao lado das infos; KernelSU-Next + SUSFS |
+| v2 | Instalador oculta os caminhos `/dev/block/by-name/*` e mostra rótulos por partição |
+| v3 / v4 | Ajuste do texto do instalador (`» …: flash boot/dtbo/vendor boot`) |
+| v5 | **Rebrand VORTEX**: nome no banner, nas mensagens de flash, no `kernel.string` e no nome do zip (`vortex-redwood-<versão>-vX.zip`) |
+
+### Série inicial (antes do rebrand, nome `prebuild-aarch64`)
+
 | Versão | Mudanças |
 |---|---|
 | v1 / v2 | Nome `prebuild-aarch64-redwood-<versão>-vX`; v2 é o primeiro build pelo GitHub Actions |
 | v3 | Hook `newfstat` (módulos no boot normal), ThinLTO, depuração desligada, `schedutil`, log do SUSFS desligado |
 | v4 | Touch Goodix em 480 Hz |
 | v5 | `-mtune=cortex-a78`, log `handle_setresuid` silenciado, cache do ThinLTO |
-| v6 / v7 | Mesmo código do v5, compilados pelo GitHub Actions (teste do cache) |
+| v6 / v7 | Mesmo código do v5, compilados pelo GitHub Actions (teste do cache); MemKernel removido |
 
 ## Build
 
@@ -96,7 +110,7 @@ Compilador padrão: **Neutron Clang 24** (release `06092026`), baixado automatic
 ./build.sh -k ~/kernel_xiaomi_sm7325 -t ~/clang --clean --lto thin --ksu --zip
 ```
 
-Os artefatos (`Image.gz`, `dtb`, `dtbo.img`, `config`, `build-info.txt`, `SHA256SUMS` e o zip) vão para `prebuilt/prebuild-aarch64-redwood-<versão>-vX/` (ex.: `prebuild-aarch64-redwood-5.4.305-v1.zip`). O número `vX` sobe a cada build e fica salvo no arquivo `BUILD_NUMBER`. Veja todas as opções com `./build.sh --help`.
+Os artefatos (`Image.gz`, `dtb`, `dtbo.img`, `config`, `build-info.txt`, `SHA256SUMS` e o zip) vão para `prebuilt/vortex-redwood-<versão>-vX/` (ex.: `vortex-redwood-5.4.305-v5.zip`). O número `vX` sobe a cada build e fica salvo no arquivo `BUILD_NUMBER`. Veja todas as opções com `./build.sh --help`.
 
 ## GitHub Actions
 
@@ -117,4 +131,4 @@ Distribuído sob a **GNU General Public License v2.0** (GPL-2.0), a mesma licen�
 
 ## Aviso
 
-Repositório privado. Use por sua conta e risco: flashear um kernel incompatível pode causar bootloop ou perda de dados. Faça backup antes de instalar.
+Projeto pessoal, de uso próprio. Use por sua conta e risco: flashear um kernel incompatível pode causar bootloop ou perda de dados. Faça backup antes de instalar.
