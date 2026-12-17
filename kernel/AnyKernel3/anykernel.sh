@@ -28,12 +28,17 @@ IS_SLOT_DEVICE=1;
 RAMDISK_COMPRESSION=auto;
 PATCH_VBMETA_FLAG=auto;
 
+# oculta os caminhos crus /dev/block/by-name/* e usa rotulos amigaveis
+NO_BLOCK_DISPLAY=1;
+
 # import functions/variables and setup patching - see for reference (DO NOT REMOVE)
 . tools/ak3-core.sh;
 
 # boot install (replace kernel Image and flash dtbo.img)
 split_boot;
+ui_print " " "Prebuild  >>  gravando Boot";
 flash_boot;
+ui_print " " "Prebuild  >>  gravando DTBO";
 flash_generic dtbo;
 ## end boot install
 
@@ -47,6 +52,7 @@ if [ -d "$AKHOME/vendor_boot-files" ] && [ -e "/dev/block/bootdevice/by-name/ven
 
   reset_ak;
   split_boot;
+  ui_print " " "Prebuild  >>  gravando Vendor Boot";
   flash_boot;
 fi;
 ## end vendor_boot install
