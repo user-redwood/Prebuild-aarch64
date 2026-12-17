@@ -1,6 +1,7 @@
 # Diretórios de build
 out/
 build/
+prebuilt/
 KernelSU/
 .repo/
 
