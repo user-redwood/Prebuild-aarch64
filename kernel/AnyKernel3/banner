@@ -1,12 +1,12 @@
 +========================================================+
 |                                                        |
-|     .--.                                               |
-|    |o_o |       PREBUILD  -  aarch64                   |
-|    |:_/ |                                              |
-|   //   \ \      Device : POCO X5 Pro 5G (redwood)      |
-|  (|     | )     Kernel : Linux 5.4.305                 |
-|  /'\_   _/`\    Root   : KernelSU-Next + SUSFS         |
-|  \___)=(___/                                           |
+|        /\                                              |
+|       /  \         PREBUILD  -  aarch64                |
+|      /    \                                            |
+|     /  /\  \       Device : POCO X5 Pro 5G (redwood)   |
+|    /  /  \  \      Kernel : Linux 5.4.305              |
+|   /  /    \  \     Root   : KernelSU-Next + SUSFS      |
+|  /__/      \__\                                        |
 |                                                        |
 |        >>  iniciando o flash  <<                       |
 |                                                        |
