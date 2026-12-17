@@ -40,6 +40,8 @@ env:
   KBUILD_BUILD_HOST: aarch64
   CCACHE_DIR: ${{ github.workspace }}/.ccache
   CCACHE_SIZE: 4G
+  # Cache do ThinLTO fora de kernel/out (o build do CI usa --clean)
+  KBUILD_THINLTO_CACHE: ${{ github.workspace }}/.thinlto-cache
   NEUTRON_TAG: "06092026"
   TOOLCHAINS_DIR: ${{ github.workspace }}/.toolchains
 
@@ -83,13 +85,15 @@ jobs:
           path: .toolchains
           key: neutron-clang-${{ env.NEUTRON_TAG }}
 
-      - name: Restaurar ccache
+      - name: Restaurar cache de compilação (ccache + ThinLTO)
         if: ${{ github.event.inputs.clean != 'true' }}
         uses: actions/cache@v4
         with:
-          path: .ccache
-          key: ccache-redwood-${{ github.run_id }}
-          restore-keys: ccache-redwood-
+          path: |
+            .ccache
+            .thinlto-cache
+          key: build-cache-redwood-${{ github.run_id }}
+          restore-keys: build-cache-redwood-
 
       - name: Compilar
         run: |
@@ -101,6 +105,7 @@ jobs:
           [[ "${{ github.event.inputs.toolchain }}" == "system" ]] && args+=(--system-clang)
           ./build.sh "${args[@]}"
           ccache -s || true
+          du -sh "$KBUILD_THINLTO_CACHE" 2>/dev/null || true
 
       - name: Localizar artefatos
         id: art

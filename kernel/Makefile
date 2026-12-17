@@ -759,7 +759,9 @@ KBUILD_CFLAGS += -Os
 endif
 
 ifdef CONFIG_CC_IS_CLANG
-KBUILD_CFLAGS += -mcpu=cortex-a55
+# Instruções do Cortex-A55 (rodam em todos os núcleos do SM7325), mas
+# agendamento otimizado para os Cortex-A78 (núcleos grandes)
+KBUILD_CFLAGS += -mcpu=cortex-a55 $(call cc-option,-mtune=cortex-a78)
 KBUILD_AFLAGS += -mcpu=cortex-a55
 else
 KBUILD_CFLAGS += -mcpu=cortex-a76.cortex-a55
@@ -979,6 +981,12 @@ CC_FLAGS_LTO_CLANG += -fvisibility=default
 KBUILD_LDS_MODULE += $(srctree)/scripts/module-lto.lds
 # Set O3 optimization level for LTO
 KBUILD_LDFLAGS	+= --plugin-opt=O3
+# Cache do ThinLTO: reaproveita a otimização de link dos arquivos que não
+# mudaram. KBUILD_THINLTO_CACHE pode apontar para fora do diretório de saída.
+ifdef CONFIG_THINLTO
+KBUILD_THINLTO_CACHE ?= .thinlto-cache
+KBUILD_LDFLAGS	+= --thinlto-cache-dir=$(KBUILD_THINLTO_CACHE)
+endif
 else
 KBUILD_LDFLAGS	+= -O3
 endif
