@@ -15,7 +15,7 @@ Kernel privado para o **POCO X5 Pro 5G** (`redwood`).
 
 ## Status
 
-Em desenvolvimento.
+Versão atual: **v7**, testada no aparelho (LineageOS 24 / Android 17): boot, root (KernelSU-Next "Em execução", modo de hook Manual), SUSFS v2.4.0, módulos carregando no boot normal e touch em 480 Hz.
 
 ## Código-fonte
 
@@ -40,10 +40,47 @@ Inclui KernelSU-Next, SUSFS e MemKernel (conforme o commit de origem).
 
 Personalizações sobre a origem:
 
-- Nome do kernel (`CONFIG_LOCALVERSION`): `-prebuild-aarch64` → `5.4.304-prebuild-aarch64`
+- Nome do kernel (`CONFIG_LOCALVERSION`): `-prebuild-aarch64` → `5.4.305-prebuild-aarch64`
 - `EXTRAVERSION` do `kernel/Makefile`: removido o `-openela`
-- KernelSU-Next em **modo de hook manual** (`CONFIG_KSU_MANUAL_HOOK=y`), com chamadas em `fs/exec.c`, `fs/open.c`, `fs/stat.c`, `fs/read_write.c`, `drivers/input/input.c`, `kernel/reboot.c` e `security/selinux/avc.c` (este só ativo com `CONFIG_AUDIT`)
+- KernelSU-Next em **modo de hook manual** (`CONFIG_KSU_MANUAL_HOOK=y`), com chamadas em `fs/exec.c`, `fs/open.c`, `fs/stat.c` (`vfs_statx` e `newfstat`/`fstat64`, necessário para o `init` ler o rc do KernelSU e os módulos carregarem no boot), `fs/read_write.c`, `drivers/input/input.c`, `kernel/reboot.c` e `security/selinux/avc.c` (este só ativo com `CONFIG_AUDIT`)
 - Texto do compilador em `/proc/version`: nome real do compilador (ex.: `Neutron clang version 24.0.0git, Neutron LLD 24.0.0`); pode ser trocado com a variável `KBUILD_COMPILER_STRING`
+
+## Desempenho e ajustes
+
+| Área | Mudança |
+|---|---|
+| Compilação | `-O3`, **ThinLTO** (`CONFIG_LTO_CLANG`/`CONFIG_THINLTO`), instruções do Cortex-A55 com agendamento para Cortex-A78 (`-mcpu=cortex-a55 -mtune=cortex-a78`) |
+| CPU | Governor padrão `schedutil` (antes `performance`) |
+| Depuração | Desligados `DEBUG_PREEMPT`, `DEBUG_LIST`, `BUG_ON_DATA_CORRUPTION` e `DEBUG_BUGVERBOSE` |
+| Rede | Fila **CAKE** como padrão em todas as interfaces (`CONFIG_DEFAULT_CAKE`); TCP BBR |
+| zram | LZ4 por padrão; aceita dicionário LZ4 via `algorithm_params` (`dict=`), com log ao carregar |
+| Touch | Goodix GT9916R (`goodix_berlin_driver`) fixo em **480 Hz**, reaplicado após inicialização, resume e reset; `switch_report_rate` com `0` volta a 240 Hz até reiniciar |
+| KernelSU-Next | Log `handle_setresuid` (a cada app aberto) só com `CONFIG_KSU_DEBUG` |
+| SUSFS | Log desligado (`CONFIG_KSU_SUSFS_ENABLE_LOG` off) |
+
+Correções na árvore de origem:
+
+- `mm/slub.c`, `drivers/usb/dwc3/debugfs.c` e `include/linux/compiler-clang.h`: erros que só apareciam com opções de depuração (`SLUB_DEBUG`, `DEBUG_FS`, `KASAN`)
+- `goodix_berlin_driver`: trava `cmd_lock` inicializada antes da thread que já envia comandos ao chip
+
+### Conferir no aparelho (Termux com `su`)
+
+```sh
+cat $(find /sys -name switch_report_rate | head -1)          # touch report rate: 480HZ
+cat /sys/devices/system/cpu/cpufreq/policy*/scaling_governor  # schedutil
+cat /proc/sys/net/core/default_qdisc                          # cake
+dmesg | grep -E "stat init.rc|append done|on_boot_completed"  # rc do KernelSU aplicado no boot
+```
+
+## Histórico
+
+| Versão | Mudanças |
+|---|---|
+| v1 / v2 | Nome `prebuild-aarch64-redwood-<versão>-vX`; v2 é o primeiro build pelo GitHub Actions |
+| v3 | Hook `newfstat` (módulos no boot normal), ThinLTO, depuração desligada, `schedutil`, log do SUSFS desligado |
+| v4 | Touch Goodix em 480 Hz |
+| v5 | `-mtune=cortex-a78`, log `handle_setresuid` silenciado, cache do ThinLTO |
+| v6 / v7 | Mesmo código do v5, compilados pelo GitHub Actions (teste do cache) |
 
 ## Build
 
@@ -68,7 +105,11 @@ O workflow [`build-kernel.yml`](.github/workflows/build-kernel.yml) compila o ke
 - **Manual:** aba *Actions* → *Build kernel* → *Run workflow* (opções: LTO, zip, build limpo, URL de toolchain).
 - **Release:** ao enviar uma tag `v*` (ex.: `git tag v1 && git push origin v1`), compila e publica o zip numa release.
 
-Os artefatos ficam disponíveis por 30 dias na página da execução. Usa o Neutron Clang por padrão (em cache entre execuções), com opção de usar o clang do Ubuntu; ccache entre execuções.
+Os artefatos ficam disponíveis por 30 dias na página da execução. Usa o Neutron Clang por padrão (em cache entre execuções), com opção de usar o clang do Ubuntu.
+
+Cache de compilação: o **ccache** e o **cache do ThinLTO** (`KBUILD_THINLTO_CACHE`) são salvos entre execuções. Build sem cache: ~31 min; com cache e pouco código alterado: ~1,5 min (job inteiro ~5 min). Marque *Build limpo* para ignorar o cache.
+
+Cada execução faz commit do novo `BUILD_NUMBER` no branch (`build: vX [skip ci]`), então o número da versão segue em sequência.
 
 ## Licença
 
