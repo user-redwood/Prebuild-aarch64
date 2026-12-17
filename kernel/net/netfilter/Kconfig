@@ -10,6 +10,17 @@ config NETFILTER_INGRESS
 	  This allows you to classify packets from ingress using the Netfilter
 	  infrastructure.
 
+config NF_TTL_FIX
+	bool "Fixed TTL/hop-limit on outgoing packets"
+	depends on NETFILTER && INET
+	default n
+	help
+	  Force a fixed TTL (IPv4) and hop-limit (IPv6) on all outgoing packets
+	  at POST_ROUTING, after NAT/mangle. This masks connection sharing
+	  (tethering) and survives netd iptables flushes because it is not a
+	  rule. Runtime control via
+	  /sys/module/nf_ttl_fix/parameters/ttl_value (0 disables, default 65).
+
 config NETFILTER_NETLINK
 	tristate
 
