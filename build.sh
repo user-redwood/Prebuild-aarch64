@@ -425,15 +425,11 @@ bd   = os.environ.get("BDATE", "")
 comp = os.environ.get("COMPILER", "Clang")
 color = os.environ.get("COLOR", "0") == "1"
 
-W = 56
+W = 60
 inner = W - 2
 def fr():       return "+" + "=" * inner + "+"
-def cen(s=""):
+def row(s=""):
     s = s[:inner]
-    pad = inner - len(s); l = pad // 2
-    return "|" + " " * l + s + " " * (pad - l) + "|"
-def lft(s, m):
-    s = (" " * m + s)[:inner]
     return "|" + s + " " * (inner - len(s)) + "|"
 
 logo = [
@@ -448,21 +444,23 @@ logo = [
 ]
 lw = max(len(l) for l in logo)
 logo = [l.ljust(lw) for l in logo]
-lm = max(0, (inner - lw) // 2)
 
 info = [
+    "",
+    "PREBUILD  -  aarch64",
+    "",
     "Device : POCO X5 Pro 5G ({})".format(dev),
     "Kernel : Linux {}".format(kver),
     "Build  : v{}  -  {}".format(bv, bd),
     "Clang  : {}".format(comp),
+    "Root   : KernelSU-Next + SUSFS",
 ]
-im = max(0, (inner - max(len(x) for x in info)) // 2)
 
-rows = [fr(), cen()]
-rows += [lft(l, lm) for l in logo]
-rows += [cen(), cen("PREBUILD  -  aarch64"), cen()]
-rows += [lft(i, im) for i in info]
-rows += [cen(), fr()]
+rows = [fr(), row()]
+for i, l in enumerate(logo):
+    r = info[i] if i < len(info) else ""
+    rows.append(row("   " + l + "    " + r))
+rows += [row(), fr()]
 
 if color:
     rows = ["\033[1;36m" + r + "\033[0m" for r in rows]
