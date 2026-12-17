@@ -4,7 +4,7 @@
 ### AnyKernel setup
 # global properties
 properties() { '
-kernel.string=KernelSU-Next + SUSFS  |  POCO X5 Pro 5G (redwood)
+kernel.string=VORTEX  |  KernelSU-Next + SUSFS  |  POCO X5 Pro 5G (redwood)
 do.devicecheck=1
 do.modules=0
 do.systemless=1
@@ -36,9 +36,9 @@ NO_BLOCK_DISPLAY=1;
 
 # boot install (replace kernel Image and flash dtbo.img)
 split_boot;
-ui_print "  » Prebuild: flash boot";
+ui_print "  » Vortex: flash boot";
 flash_boot;
-ui_print "  » Prebuild: flash dtbo";
+ui_print "  » Vortex: flash dtbo";
 flash_generic dtbo;
 ## end boot install
 
@@ -52,7 +52,7 @@ if [ -d "$AKHOME/vendor_boot-files" ] && [ -e "/dev/block/bootdevice/by-name/ven
 
   reset_ak;
   split_boot;
-  ui_print "  » Prebuild: flash vendor boot";
+  ui_print "  » Vortex: flash vendor boot";
   flash_boot;
 fi;
 ## end vendor_boot install
