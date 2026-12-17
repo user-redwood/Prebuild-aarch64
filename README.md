@@ -29,7 +29,7 @@ O código do kernel fica em [`kernel/`](kernel), importado sem histórico de:
 | Versão | Linux 5.4.305 (QGKI) — atualizado da origem (5.4.304) com o [OpenELA kernel-lts](https://github.com/openela/kernel-lts) `v5.4.305-openela` |
 | Config | `vendor/xiaomi-qgki_defconfig` + `vendor/redwood.config` |
 
-Inclui KernelSU-Next, SUSFS e MemKernel (conforme o commit de origem).
+Inclui KernelSU-Next e SUSFS. O driver MemKernel, que vinha do commit de origem, foi removido por segurança (acesso irrestrito à memória de processos).
 
 | Componente | Versão |
 |---|---|
