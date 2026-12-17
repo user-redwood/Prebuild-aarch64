@@ -26,7 +26,7 @@ TOOLCHAINS_DIR="${TOOLCHAINS_DIR:-$HOME/toolchains}"
 KBUILD_BUILD_USER="${KBUILD_BUILD_USER:-whyGOTAO}"
 KBUILD_BUILD_HOST="${KBUILD_BUILD_HOST:-aarch64}"
 KBUILD_COMPILER_STRING="${KBUILD_COMPILER_STRING:-}"  # vazio = nome real do compilador em /proc/version
-KERNEL_STRING="${KERNEL_STRING:-Prebuild-aarch64 (KernelSU-Next + SUSFS) for POCO X5 Pro 5G (redwood)}"
+KERNEL_STRING="${KERNEL_STRING:-KernelSU-Next + SUSFS  |  POCO X5 Pro 5G (redwood)}"
 ANYKERNEL_REPO="${ANYKERNEL_REPO:-https://github.com/osm0sis/AnyKernel3}"
 ANYKERNEL_BRANCH="${ANYKERNEL_BRANCH:-master}"
 KSU_SETUP_URL="${KSU_SETUP_URL:-https://raw.githubusercontent.com/tiann/KernelSU/main/kernel/setup.sh}"
