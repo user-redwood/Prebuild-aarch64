@@ -31,14 +31,19 @@ static unsigned int ttl_fix_ipv4(void *priv, struct sk_buff *skb,
 
 	if (!val || !skb)
 		return NF_ACCEPT;
+
+	iph = ip_hdr(skb);
+	/* Só mexe em dados (TCP/UDP). Preserva ICMP, IGMP e demais
+	 * protocolos de controle, que podem depender do TTL original. */
+	if (iph->protocol != IPPROTO_TCP && iph->protocol != IPPROTO_UDP)
+		return NF_ACCEPT;
+	if (iph->ttl == val)
+		return NF_ACCEPT;
 	if (skb_ensure_writable(skb, sizeof(struct iphdr)))
 		return NF_ACCEPT;
 
 	iph = ip_hdr(skb);
 	old = iph->ttl;
-	if (old == val)
-		return NF_ACCEPT;
-
 	csum_replace2(&iph->check, htons(old << 8), htons(val << 8));
 	iph->ttl = val;
 	return NF_ACCEPT;
@@ -52,6 +57,16 @@ static unsigned int ttl_fix_ipv6(void *priv, struct sk_buff *skb,
 	u8 val = (u8)ttl_value;
 
 	if (!val || !skb)
+		return NF_ACCEPT;
+
+	ip6h = ipv6_hdr(skb);
+	/* Só mexe em dados (TCP/UDP). Nunca tocar em ICMPv6/NDP: as
+	 * mensagens de descoberta de vizinhos (RS/RA/NS/NA) exigem
+	 * hop_limit 255 (RFC 4861) e são descartadas se for alterado,
+	 * o que quebra a configuração de IPv6 na rede móvel. */
+	if (ip6h->nexthdr != IPPROTO_TCP && ip6h->nexthdr != IPPROTO_UDP)
+		return NF_ACCEPT;
+	if (ip6h->hop_limit == val)
 		return NF_ACCEPT;
 	if (skb_ensure_writable(skb, sizeof(struct ipv6hdr)))
 		return NF_ACCEPT;
