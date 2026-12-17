@@ -36,9 +36,9 @@ NO_BLOCK_DISPLAY=1;
 
 # boot install (replace kernel Image and flash dtbo.img)
 split_boot;
-ui_print " " "Prebuild  >>  gravando Boot";
+ui_print "  » Prebuild: flash BOOT";
 flash_boot;
-ui_print " " "Prebuild  >>  gravando DTBO";
+ui_print "  » Prebuild: flash DTBO";
 flash_generic dtbo;
 ## end boot install
 
@@ -52,7 +52,7 @@ if [ -d "$AKHOME/vendor_boot-files" ] && [ -e "/dev/block/bootdevice/by-name/ven
 
   reset_ak;
   split_boot;
-  ui_print " " "Prebuild  >>  gravando Vendor Boot";
+  ui_print "  » Prebuild: flash VENDOR BOOT";
   flash_boot;
 fi;
 ## end vendor_boot install
