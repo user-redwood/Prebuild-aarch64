@@ -166,9 +166,11 @@ struct scan_control {
 #endif
 
 /*
- * From 0 .. 100.  Higher means more swappy.
+ * Higher means more swappy.  Default elevado para 130 (acima do teto 100 do
+ * sysctl, que e read-only nesta arvore) para favorecer o zram zstd e manter
+ * mais apps na RAM. So ajustavel em tempo de compilacao.
  */
-int vm_swappiness = 85;
+int vm_swappiness = 130;
 /*
  * The total number of pages which are beyond the high watermark within all
  * zones.
