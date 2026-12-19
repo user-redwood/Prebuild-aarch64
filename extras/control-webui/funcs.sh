@@ -7,8 +7,15 @@ CONF=/data/adb/prebuild_control.conf
 LOG=/data/adb/prebuild_control.log
 
 # --- trava: so segue no kernel Prebuild ---
-# Dupla assinatura: LOCALVERSION do kernel + recurso exclusivo (nf_ttl_fix).
+# Preferencial: no de assinatura do kernel (/sys/kernel/prebuild/signature).
+# Fallback (kernels antigos sem o no): LOCALVERSION + nf_ttl_fix.
+PBK_NODE=/sys/kernel/prebuild/signature
+PBK_SIGSTR="PREBUILD-REDWOOD"
 is_prebuild_kernel() {
+  if [ -r "$PBK_NODE" ]; then
+    grep -q "$PBK_SIGSTR" "$PBK_NODE" && return 0
+    return 1
+  fi
   uname -r 2>/dev/null | grep -q "$PBK_SIG" || return 1
   [ -e /sys/module/nf_ttl_fix/parameters/ttl_value ] || return 1
   return 0

@@ -4,8 +4,15 @@ SKIPUNZIP=0
 ui_print "- Prebuild Control (redwood)"
 
 # Trava: so instala no kernel Prebuild
+# Preferencial: no de assinatura; fallback: LOCALVERSION + nf_ttl_fix.
 KV="$(uname -r)"
-if ! echo "$KV" | grep -q "prebuild-aarch64" || [ ! -e /sys/module/nf_ttl_fix/parameters/ttl_value ]; then
+OK=0
+if [ -r /sys/kernel/prebuild/signature ]; then
+  grep -q "PREBUILD-REDWOOD" /sys/kernel/prebuild/signature && OK=1
+elif echo "$KV" | grep -q "prebuild-aarch64" && [ -e /sys/module/nf_ttl_fix/parameters/ttl_value ]; then
+  OK=1
+fi
+if [ "$OK" != "1" ]; then
   ui_print "*********************************************"
   ui_print " ABORTADO: este modulo so roda no kernel"
   ui_print " Prebuild (redwood)."
