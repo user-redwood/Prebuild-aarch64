@@ -40,7 +40,7 @@
   <div class="card hidden" id="gpuCard">
     <h2>GPU <span class="tag">Adreno 642L</span></h2>
     <div class="cur" id="gpuCur">—</div>
-    <div class="row"><div class="lbl"><span>Governor</span></div><select id="gpuGov"></select></div>
+    <div class="row"><div class="lbl"><span>Governor</span></div><div id="gpuGovWrap"></div></div>
     <div class="row"><div class="lbl"><span>Freq. máxima</span><span id="gpuMaxL">—</span></div><input type="range" id="gpuMax" min="0" max="0" value="0"></div>
     <div class="row"><div class="lbl"><span>Freq. mínima</span><span id="gpuMinL">—</span></div><input type="range" id="gpuMin" min="0" max="0" value="0"></div>
     <button class="btn-max" data-gpumax>⚡ Forçar clock máximo (GPU)</button>
@@ -53,7 +53,7 @@
       <div class="t-txt"><b>ZRAM ativo</b><small>swap comprimido na RAM</small></div>
       <label class="sw"><input type="checkbox" id="zEnabled" checked><span class="sl"></span></label>
     </div>
-    <div class="row"><div class="lbl"><span>Algoritmo</span></div><select id="zAlgo"></select></div>
+    <div class="row"><div class="lbl"><span>Algoritmo</span></div><div id="zAlgoWrap"></div></div>
     <div class="row"><div class="lbl"><span>Tamanho</span><span id="zSizeL">—</span></div><input type="range" id="zSize" min="1" max="8" step="1" value="4"></div>
     <button class="btn-max" id="zApply">Aplicar ZRAM (recria o swap)</button>
   </div>

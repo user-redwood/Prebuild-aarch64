@@ -22,6 +22,8 @@ const idxOf=(a,v)=>{let i=a.indexOf(v);return i<0?a.length-1:i;};
 
 /* ---------- dropdown custom ---------- */
 function buildSelect(id,opts,cur){
+  opts=(opts||[]).filter(Boolean);if(cur&&opts.indexOf(cur)<0)opts=[cur].concat(opts);
+  if(!opts.length)opts=[cur||'—'];if(!cur)cur=opts[0];
   const o=opts.map(v=>`<div class="csel-opt ${v===cur?'sel':''}" data-v="${v}">${v}<span class="tick">✓</span></div>`).join('');
   return `<div class="csel" id="${id}" data-value="${cur}"><button class="csel-btn" type="button">${cur}<span class="arw">▾</span></button><div class="csel-menu hidden">${o}</div></div>`;
 }
