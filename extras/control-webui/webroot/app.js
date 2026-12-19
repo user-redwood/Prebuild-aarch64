@@ -80,7 +80,7 @@ function renderPanel(){
     d.innerHTML=`<h2>${m.name} <span class="tag">${m.tag}</span></h2><div class="cur">atual: ${mhzCpu(c.cur)}</div>
       <div class="row"><div class="lbl"><span>Governor</span></div>${buildSelect('gov'+ci,c.govs,c.gov)}</div>
       ${freqRow('max'+ci,'Freq. máxima',c.freqs,maxI)}${freqRow('min'+ci,'Freq. mínima',c.freqs,minI)}
-      <button class="btn-max" data-cmax="${ci}">⚡ Forçar clock máximo</button>`;
+      <button class="btn-max" data-cmax="${ci}">Forçar clock máximo</button>`;
     host.appendChild(d);
     const mx=$('#max'+ci),mn=$('#min'+ci);
     mx.oninput=()=>{$('#max'+ci+'L').textContent=mhzCpu(c.freqs[+mx.value]);if(+mn.value>+mx.value){mn.value=mx.value;$('#min'+ci+'L').textContent=mhzCpu(c.freqs[+mn.value]);}markDirty();};
