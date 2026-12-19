@@ -110,7 +110,11 @@ select{width:100%;background:#0e1210;color:var(--txt);border:1px solid var(--lin
 .mon .mrow span:first-child{color:var(--dim)}
 .mon .mrow b{color:var(--accent);font-weight:700}
 .mon .bar2{height:5px;border-radius:4px;background:var(--line);margin-top:4px;overflow:hidden}
-.mon .bar2 i{display:block;height:100%;background:var(--accent)}
+.mon .bar2 i{display:block;height:100%;background:var(--accent);transition:width .5s cubic-bezier(.4,0,.2,1)}
+.mon b{transition:color .2s}
+@keyframes bump{0%{opacity:.25;transform:translateY(-2px)}100%{opacity:1;transform:none}}
+.mon b.bump{animation:bump .4s ease-out}
+.mon small[data-k]{color:var(--dim);font-size:11px}
 
 .feat{display:flex;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--line)}
 .feat:last-child{border-bottom:0}

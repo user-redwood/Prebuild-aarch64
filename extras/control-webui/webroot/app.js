@@ -201,20 +201,45 @@ async function applyZram(){
   b.disabled=false;b.textContent='Aplicar ZRAM (recria o swap)';loadZram();
 }
 
-/* ---------- MONITOR ---------- */
-async function pollMon(){
-  const r=await exec(`sh ${MOD}/monitor.sh`);const cpu=[],temps=[];let g='',b='';
-  r.stdout.split('\n').forEach(l=>{const f=l.split('|');
-    if(f[0]==='CUR')cpu.push(`<div class="mrow"><span>${(TIERS[f[1]]||{name:f[1]}).name} <small>(${f[3]})</small></span><b>${mhzCpu(+f[2])}</b></div>`);
-    else if(f[0]==='GCUR')g=`<div class="mrow"><span>Frequência</span><b>${mhzGpu(+f[1])}</b></div>`+(f[2]?`<div class="mrow"><span>Uso</span><b>${f[2]}%</b></div><div class="bar2"><i style="width:${f[2]}%"></i></div>`:'');
-    else if(f[0]==='TEMP')temps.push(`<div class="mrow"><span>${f[1]}</span><b>${(+f[2]/1000).toFixed(1)} °C</b></div>`);
-    else if(f[0]==='BATT'){const cur=(+f[3]/1000).toFixed(0);
-      b=`<div class="mrow"><span>Nível</span><b>${f[1]}%</b></div><div class="mrow"><span>Status</span><b>${f[4]||'-'}</b></div><div class="mrow"><span>Temp</span><b>${(+f[2]/10).toFixed(1)} °C</b></div><div class="mrow"><span>Corrente</span><b>${cur} mA</b></div>`;}
-  });
-  $('#monCpu').innerHTML=cpu.join('')||'—';$('#monGpu').innerHTML=g||'—';
-  $('#monTemp').innerHTML=temps.join('')||'—';$('#monBatt').innerHTML=b||'—';
+/* ---------- MONITOR (ao vivo, atualiza só o que muda) ---------- */
+let monEls={},monTempKeys='';
+function monRow(key,label,sub){return `<div class="mrow"><span>${label}${sub?` <small data-k="${key}_s">—</small>`:''}</span><b data-k="${key}">—</b></div>`;}
+function mapMon(){monEls={};document.querySelectorAll('#tab-monitor [data-k]').forEach(e=>monEls[e.dataset.k]=e);}
+function setLive(key,text){const e=monEls[key];if(!e||text==null)return;
+  if(e.dataset.v!==text){e.dataset.v=text;e.textContent=text;e.classList.remove('bump');void e.offsetWidth;e.classList.add('bump');}}
+function buildMon(){
+  $('#monCpu').innerHTML=clusters.length?clusters.map((c,i)=>monRow('cpu'+i,(TIERS[c.tier]||{name:c.tier}).name,true)).join(''):'—';
+  $('#monGpu').innerHTML=monRow('gfreq','Frequência')+monRow('gbusy','Uso')+'<div class="bar2"><i id="gbar" style="width:0%"></i></div>';
+  $('#monBatt').innerHTML=monRow('bcap','Nível')+monRow('bstat','Status')+monRow('btemp','Temperatura')+monRow('bcur','Corrente');
+  $('#monTemp').innerHTML='—';monTempKeys='';mapMon();
 }
-function startMon(){pollMon();monTimer=setInterval(pollMon,2000);}
+async function pollMon(){
+  const r=await exec(`sh ${MOD}/monitor.sh`);
+  const cpu=[],temps=[];let gf=null,gb=null,bc=null,bt=null,bcur=null,bst=null;
+  r.stdout.split('\n').forEach(l=>{const f=l.split('|');
+    if(f[0]==='CUR')cpu.push({freq:+f[2],gov:f[3]});
+    else if(f[0]==='GCUR'){gf=+f[1];gb=f[2]!==''&&f[2]!=null?+f[2]:null;}
+    else if(f[0]==='TEMP')temps.push({type:f[1],c:+f[2]/1000});
+    else if(f[0]==='BATT'){bc=f[1];bt=+f[2]/10;bcur=(+f[3]/1000);bst=f[4];}
+  });
+  // CPU por cluster
+  cpu.forEach((c,i)=>{setLive('cpu'+i,mhzCpu(c.freq));setLive('cpu'+i+'_s','('+c.gov+')');});
+  // GPU
+  if(gf!=null)setLive('gfreq',mhzGpu(gf));
+  if(gb!=null){setLive('gbusy',gb+'%');const bar=$('#gbar');if(bar)bar.style.width=gb+'%';}
+  else{setLive('gbusy','—');}
+  // Temperaturas (reconstrói só se o conjunto mudar)
+  const keys=temps.map(t=>t.type).join(',');
+  if(keys!==monTempKeys){monTempKeys=keys;
+    $('#monTemp').innerHTML=temps.length?temps.map(t=>monRow('t_'+t.type.replace(/[^a-z0-9]/gi,''),t.type)).join(''):'—';mapMon();}
+  temps.forEach(t=>setLive('t_'+t.type.replace(/[^a-z0-9]/gi,''),t.c.toFixed(1)+' °C'));
+  // Bateria
+  if(bc!=null)setLive('bcap',bc+'%');
+  if(bst!=null)setLive('bstat',bst||'-');
+  if(bt!=null)setLive('btemp',bt.toFixed(1)+' °C');
+  if(bcur!=null)setLive('bcur',bcur.toFixed(0)+' mA');
+}
+function startMon(){buildMon();pollMon();monTimer=setInterval(pollMon,1500);}
 function stopMon(){if(monTimer){clearInterval(monTimer);monTimer=null;}}
 
 /* ---------- BATERIA ---------- */
