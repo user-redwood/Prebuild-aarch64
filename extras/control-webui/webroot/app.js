@@ -188,7 +188,7 @@ async function loadFeats(){
 /* ---------- conf principal ---------- */
 function buildConf(prof){const L=['PROFILE='+prof];
   clusters.forEach((c,ci)=>{L.push(c.tier+'_GOV='+getSel('gov'+ci));L.push(c.tier+'_MAX='+c.freqs[+$('#max'+ci).value]);L.push(c.tier+'_MIN='+c.freqs[+$('#min'+ci).value]);});
-  if(gpu){L.push('GPU_GOV='+getSel('gpuGov'));L.push('GPU_MAX='+gpu.freqs[+$('#gpuMax').value]);L.push('GPU_MIN='+gpu.freqs[+$('#gpuMin').value]);}
+  if(gpu&&gpu.freqs.length){L.push('GPU_GOV='+getSel('gpuGov'));L.push('GPU_MAX='+gpu.freqs[+$('#gpuMax').value]);L.push('GPU_MIN='+gpu.freqs[+$('#gpuMin').value]);}
   L.push('APPLY_ZRAM='+($('#tZram').checked?1:0));L.push('APPLY_VM='+($('#tVm').checked?1:0));L.push('APPLY_SCHEDUTIL='+($('#tSched').checked?1:0));
   L.push('TOUCH_480='+($('#xTouch').checked?1:0));L.push('THERMAL='+($('#xThermal').checked?'on':'off'));
   return L.join('\n')+'\n';}
@@ -200,7 +200,7 @@ async function defineMain(){const b=$('#btnApply');b.disabled=true;b.textContent
   dirty=false;hasApplied=true;setTimeout(load,600);}
 async function revert(){
   clusters.forEach((c,ci)=>{setSel('gov'+ci,c.govs.includes('schedutil')?'schedutil':c.gov);const mx=$('#max'+ci),mn=$('#min'+ci);mx.value=c.freqs.length-1;mn.value=0;mx.oninput();mn.oninput();});
-  if(gpu){setSel('gpuGov',gpu.govs.includes('msm-adreno-tz')?'msm-adreno-tz':gpu.gov);$('#gpuMax').value=gpu.freqs.length-1;$('#gpuMin').value=0;$('#gpuMax').oninput();}
+  if(gpu&&gpu.freqs.length){setSel('gpuGov',gpu.govs.includes('msm-adreno-tz')?'msm-adreno-tz':gpu.gov);$('#gpuMax').value=gpu.freqs.length-1;$('#gpuMin').value=0;$('#gpuMax').oninput();}
   $('#tZram').checked=$('#tVm').checked=$('#tSched').checked=true;$('#xTouch').checked=true;$('#xThermal').checked=true;updThermalSub();
   const text=buildConf('balanced').replace(/'/g,'');
   await exec(`cat > ${CONF} <<'EOF'\n${text}EOF`);
@@ -212,7 +212,7 @@ function applyProfile(p){clusters.forEach((c,ci)=>{const mx=$('#max'+ci),mn=$('#
   else if(p==='battery'){if(c.govs.includes('schedutil'))setSel('gov'+ci,'schedutil');mx.value=(c.tier==='PRIME'&&top>=2)?top-1:top;mn.value=0;}
   else{if(c.govs.includes('schedutil'))setSel('gov'+ci,'schedutil');mx.value=top;mn.value=0;}
   mx.oninput();mn.oninput();});
-  if(gpu){if(p==='performance'&&gpu.govs.includes('performance'))setSel('gpuGov','performance');else if(gpu.govs.includes('msm-adreno-tz'))setSel('gpuGov','msm-adreno-tz');$('#gpuMax').value=gpu.freqs.length-1;$('#gpuMax').oninput();}
+  if(gpu&&gpu.freqs.length){if(p==='performance'&&gpu.govs.includes('performance'))setSel('gpuGov','performance');else if(gpu.govs.includes('msm-adreno-tz'))setSel('gpuGov','msm-adreno-tz');$('#gpuMax').value=gpu.freqs.length-1;$('#gpuMax').oninput();}
   markDirty();}
 
 /* ---------- abas ---------- */
