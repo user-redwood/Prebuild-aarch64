@@ -25,19 +25,33 @@ save(){ mkdir -p "$DATA"; : > "$CONF_Z"
 
 _apply(){ # $1 disksize $2 algo $3 enabled
   local dev; dev=$(zdev) || { echo "error: sem zram"; return 1; }
-  # desarma
+  # libera memoria para caber o swapoff (descompressao volta pra RAM)
+  sync; echo 3 > /proc/sys/vm/drop_caches 2>/dev/null
+  echo 1 > /proc/sys/vm/compact_memory 2>/dev/null
+  # desliga o swap do zram (varias tentativas)
   local n=0
-  while grep -q zram /proc/swaps 2>/dev/null || ! echo 1 > /sys/block/zram0/reset 2>/dev/null; do
-    sync; echo 3 > /proc/sys/vm/drop_caches 2>/dev/null
-    swapoff "$dev" 2>/dev/null || swapoff -a 2>/dev/null
-    n=$((n+1)); [ $n -gt 20 ] && break; sleep 1
+  while grep -q zram0 /proc/swaps 2>/dev/null; do
+    swapoff "$dev" 2>/dev/null
+    grep -q zram0 /proc/swaps 2>/dev/null || break
+    sync; echo 3 > /proc/sys/vm/drop_caches 2>/dev/null; echo 1 > /proc/sys/vm/compact_memory 2>/dev/null
+    n=$((n+1)); [ $n -ge 15 ] && break; sleep 1
   done
+  if grep -q zram0 /proc/swaps 2>/dev/null; then
+    echo "error: swapoff falhou (RAM em uso) - reinicie o aparelho para aplicar o novo tamanho"
+    return 2
+  fi
+  # reset e reconfigura
+  echo 1 > /sys/block/zram0/reset 2>/dev/null; sleep 1
   [ "$3" = "0" ] && { echo "ZRAM desligado"; return 0; }
   [ -n "$2" ] && echo "$2" > /sys/block/zram0/comp_algorithm 2>/dev/null
   if [ -n "$1" ] && [ "$1" != "0" ]; then echo "$1" > /sys/block/zram0/disksize 2>/dev/null; fi
+  local got; got=$(cat /sys/block/zram0/disksize 2>/dev/null)
   mkswap "$dev" >/dev/null 2>&1
   swapon "$dev" 2>/dev/null || { echo "error: swapon falhou"; return 1; }
-  echo OK
+  if [ -n "$1" ] && [ "$1" != "0" ] && [ "$got" != "$1" ]; then
+    echo "warn: kernel limitou o tamanho a $got (pedido $1)"; return 0
+  fi
+  echo "OK: disksize=$got"
 }
 
 apply_async(){

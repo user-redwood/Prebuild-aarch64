@@ -190,9 +190,14 @@ async function applyZram(){
   const en=$('#zEnabled').checked?1:0, al=getSel('zAlgo'), sz=(+$('#zSize').value)*GB;
   await exec(`sh ${MOD}/tweaks/zram.sh save disksize=${sz} algorithm=${al} enabled=${en}`);
   await exec(`sh ${MOD}/tweaks/zram.sh apply_async ${sz} ${al} ${en}`);
-  for(let i=0;i<20;i++){await new Promise(r=>setTimeout(r,800));
+  let done=false;
+  for(let i=0;i<30;i++){await new Promise(r=>setTimeout(r,1000));
     const s=(await exec(`sh ${MOD}/tweaks/zram.sh status`)).stdout.trim();
-    if(s==='ok'){toast('ZRAM aplicado ✓');break;}if(s==='error'){toast('Falha no ZRAM');break;}}
+    if(s==='ok'||s==='error'){done=true;
+      const log=((await exec(`cat /data/adb/prebuild_control/.zram_log`)).stdout||'').trim().split('\n').pop()||'';
+      toast(log?log.replace(/^(OK|error|warn):\s*/,''):(s==='ok'?'ZRAM aplicado ✓':'Falha no ZRAM'));
+      break;}}
+  if(!done)toast('ZRAM: ainda processando… confira em instantes');
   b.disabled=false;b.textContent='Aplicar ZRAM (recria o swap)';loadZram();
 }
 
