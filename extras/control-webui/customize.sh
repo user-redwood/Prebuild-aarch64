@@ -18,7 +18,7 @@ ui_print "- Kernel Prebuild detectado: $KV"
 ui_print "- Abra pelo app do KernelSU-Next (icone WebUI)"
 
 set_perm_recursive "$MODPATH" 0 0 0755 0644
-set_perm "$MODPATH/apply.sh"   0 0 0755
-set_perm "$MODPATH/info.sh"    0 0 0755
-set_perm "$MODPATH/service.sh" 0 0 0755
-set_perm "$MODPATH/funcs.sh"   0 0 0755
+for s in apply.sh info.sh service.sh funcs.sh monitor.sh \
+         tweaks/zram.sh tweaks/charging.sh tweaks/features.sh; do
+  [ -f "$MODPATH/$s" ] && set_perm "$MODPATH/$s" 0 0 0755
+done

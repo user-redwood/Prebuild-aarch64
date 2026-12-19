@@ -1,6 +1,6 @@
 id=prebuild_control
 name=Prebuild Control (redwood)
-version=v2
-versionCode=2
+version=v3
+versionCode=3
 author=Prebuild
 description=Painel WebUI de desempenho e bateria para o kernel Prebuild no POCO X5 Pro 5G (redwood): governor, frequencia max/min por cluster, forcar clock maximo, GPU e tuning. Trava para rodar SO no kernel Prebuild. Abra pelo app do KernelSU-Next (icone WebUI).
