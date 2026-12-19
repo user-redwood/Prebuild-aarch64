@@ -2,8 +2,8 @@
 # Executado pelo instalador do Magisk/KSU no momento da instalacao.
 SKIPUNZIP=0
 
-ui_print "- Prebuild Runtime Tuning v1"
-ui_print "- Ajustes conservadores de VM/zram/schedutil"
+ui_print "- Prebuild Runtime Tuning v2"
+ui_print "- VM/zram + schedutil POR CLUSTER (auto-detectado)"
 ui_print "- Log em /data/adb/prebuild_tuning.log apos o boot"
 ui_print "- Edite service.sh p/ ligar/desligar cada parte"
 
