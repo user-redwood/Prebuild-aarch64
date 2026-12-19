@@ -21,6 +21,20 @@ is_prebuild_kernel() {
   return 0
 }
 
+PBK_DEV=/sys/kernel/prebuild/device
+PBK_VER=/sys/kernel/prebuild/version
+
+# info do kernel no estilo FloppyCompanion: "redwood 5.4.305-prebuild-aarch64, sig v1"
+kernel_info() {
+  kv="$(uname -r 2>/dev/null)"
+  dev=""; [ -r "$PBK_DEV" ] && dev="$(cat "$PBK_DEV" 2>/dev/null)"
+  ver=""; [ -r "$PBK_VER" ] && ver="$(cat "$PBK_VER" 2>/dev/null)"
+  info="$kv"
+  [ -n "$dev" ] && info="$dev $kv"
+  [ -n "$ver" ] && info="$info, sig v$ver"
+  echo "$info"
+}
+
 log() { echo "$(date '+%H:%M:%S') $1" >> "$LOG" 2>/dev/null; }
 
 # escreve $2 em $1 se existir; tenta destravar permissao antes

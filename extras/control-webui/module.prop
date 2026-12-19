@@ -1,6 +1,7 @@
 id=prebuild_control
 name=Prebuild Engine Py
-version=v6
-versionCode=6
+version=v7
+versionCode=7
 author=Prebuild
-description=[ aguardando boot ] Prebuild Engine Py — painel de desempenho e bateria.
+description=Modulo companheiro do kernel Prebuild. Kernel detectado: aguardando boot…
+webuiIcon=webroot/icon.png

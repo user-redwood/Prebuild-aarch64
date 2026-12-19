@@ -22,6 +22,11 @@ fi
 
 ui_print "- Kernel Prebuild detectado: $KV"
 
+# descricao estilo FloppyCompanion ja na instalacao
+. "$MODPATH/funcs.sh" 2>/dev/null
+INFO="$(kernel_info 2>/dev/null)"; [ -z "$INFO" ] && INFO="$KV"
+sed -i "s|^description=.*|description=Modulo companheiro do kernel Prebuild. Kernel detectado: $INFO ✅|" "$MODPATH/module.prop" 2>/dev/null
+
 set_perm_recursive "$MODPATH" 0 0 0755 0644
 for s in apply.sh info.sh service.sh funcs.sh monitor.sh \
          tweaks/zram.sh tweaks/charging.sh tweaks/features.sh; do

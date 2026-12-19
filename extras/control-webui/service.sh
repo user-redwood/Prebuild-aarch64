@@ -7,9 +7,10 @@ PROP="$MODDIR/module.prop"
 # espera o boot assentar
 sleep 40
 
-KV="$(uname -r)"
+# descricao dinamica no estilo FloppyCompanion
+BASE="Modulo companheiro do kernel Prebuild."
 if is_prebuild_kernel; then
-  DESC="[ ✅ carregado ] Prebuild Engine Py — ativo no kernel Prebuild ($KV)."
+  DESC="$BASE Kernel detectado: $(kernel_info) ✅"
   sed -i "s|^description=.*|description=$DESC|" "$PROP" 2>/dev/null
   # núcleo: CPU/GPU/tuning/extras
   sh "$MODDIR/apply.sh" >/dev/null 2>&1
@@ -18,7 +19,7 @@ if is_prebuild_kernel; then
     [ -f "$MODDIR/tweaks/$b.sh" ] && sh "$MODDIR/tweaks/$b.sh" apply_saved >/dev/null 2>&1
   done
 else
-  DESC="[ ❌ inativo ] Prebuild Engine Py — kernel incompativel ($KV)."
+  DESC="$BASE Kernel detectado: $(uname -r) (incompativel) ❌"
   sed -i "s|^description=.*|description=$DESC|" "$PROP" 2>/dev/null
   log "service: kernel nao-Prebuild, nada aplicado"
 fi
