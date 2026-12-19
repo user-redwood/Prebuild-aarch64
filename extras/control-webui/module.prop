@@ -1,6 +1,6 @@
 id=prebuild_control
-name=Prebuild Engine Py (redwood)
-version=v5
-versionCode=5
+name=Prebuild Engine Py
+version=v6
+versionCode=6
 author=Prebuild
-description=Painel WebUI de desempenho e bateria para o kernel Prebuild no POCO X5 Pro 5G (redwood): governor, frequencia max/min por cluster, forcar clock maximo, GPU e tuning. Trava para rodar SO no kernel Prebuild. Abra pelo app do KernelSU-Next (icone WebUI).
+description=[ aguardando boot ] Prebuild Engine Py — painel de desempenho e bateria.
