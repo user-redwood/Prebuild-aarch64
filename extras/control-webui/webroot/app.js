@@ -1,6 +1,25 @@
 'use strict';
 const MOD='/data/adb/modules/prebuild_control';
 const CONF='/data/adb/prebuild_control.conf';
+const UICONF='/data/adb/prebuild_control.ui';
+const PAL=[
+  {n:'Verde',a:'#00e08f',d:'#0b3d2c'},
+  {n:'Ciano',a:'#22d3ee',d:'#06333d'},
+  {n:'Azul',a:'#4f8cff',d:'#11244a'},
+  {n:'Roxo',a:'#a78bfa',d:'#221a44'},
+  {n:'Rosa',a:'#ff5db1',d:'#3f142c'},
+  {n:'Laranja',a:'#ff9f45',d:'#3f2710'},
+  {n:'Vermelho',a:'#ff5d5d',d:'#3d0b0b'},
+  {n:'Amarelo',a:'#ffd23f',d:'#3c3209'}
+];
+let uiAccent=0,uiAmoled=false;
+const LS=(k,v)=>{try{return v===undefined?localStorage.getItem(k):localStorage.setItem(k,v)}catch(e){return null}};
+function applyTheme(a,d,amoled){const r=document.documentElement.style;
+  r.setProperty('--accent',a);r.setProperty('--accent-dim',d);
+  if(amoled){r.setProperty('--bg','#000000');r.setProperty('--card-bg','#070808');r.setProperty('--line','#171d1a');}
+  else{r.setProperty('--bg','#0a0c0b');r.setProperty('--card-bg','#121614');r.setProperty('--line','#1f2623');}}
+// aplica o tema salvo o quanto antes (evita piscar o verde)
+(function(){try{const a=LS('ui_accent');if(a)applyTheme(a,LS('ui_dim')||'#0b3d2c',LS('ui_amoled')==='1');}catch(e){}})();
 const TIERS={LITTLE:{name:'Cluster Pequeno',tag:'4× A55'},BIG:{name:'Cluster Grande',tag:'3× A78'},PRIME:{name:'Cluster Prime',tag:'1× A78'}};
 const GB=1073741824;
 
@@ -65,7 +84,7 @@ async function load(){
   if(gate!=='ok'){showLock();return;}
   $('#badgeOk').classList.remove('hidden');$('#tabs').classList.remove('hidden');
   hasApplied=Object.keys(conf).length>0;dirty=false;
-  renderHome();renderPanel();loadZram();switchTab(curTab);
+  renderHome();renderPanel();loadZram();loadUi();switchTab(curTab);
 }
 function renderHome(){
   $('#homeChip').textContent=home.device||home.kernel||'—';
@@ -83,6 +102,22 @@ function renderHome(){
 }
 function fmtUptime(s){s=+s;if(!s)return '';const d=Math.floor(s/86400),h=Math.floor(s%86400/3600),m=Math.floor(s%3600/60);
   return (d?d+'d ':'')+(h?h+'h ':'')+m+'min';}
+/* ---------- aparência ---------- */
+function renderSwatches(){const h=$('#swatches');if(!h)return;
+  h.innerHTML=PAL.map((p,i)=>`<div class="swatch${i===uiAccent?' sel':''}" data-sw="${i}" style="background:${p.a}" title="${p.n}"></div>`).join('');}
+function selectAccent(i){uiAccent=i;applyTheme(PAL[i].a,PAL[i].d,uiAmoled);renderSwatches();saveUi();}
+function toggleAmoled(v){uiAmoled=v;applyTheme(PAL[uiAccent].a,PAL[uiAccent].d,uiAmoled);saveUi();}
+async function saveUi(){
+  LS('ui_accent',PAL[uiAccent].a);LS('ui_dim',PAL[uiAccent].d);LS('ui_amoled',uiAmoled?'1':'0');
+  await exec(`printf 'accent=%s\\ndim=%s\\namoled=%s\\n' '${PAL[uiAccent].a}' '${PAL[uiAccent].d}' '${uiAmoled?1:0}' > ${UICONF}`);}
+async function loadUi(){
+  const r=await exec(`cat ${UICONF} 2>/dev/null`),o={};
+  (r.stdout||'').split('\n').forEach(l=>{const i=l.indexOf('=');if(i>0)o[l.slice(0,i)]=l.slice(i+1).trim();});
+  if(o.accent){const idx=PAL.findIndex(p=>p.a===o.accent);uiAccent=idx<0?0:idx;}
+  uiAmoled=o.amoled==='1';
+  applyTheme(PAL[uiAccent].a,PAL[uiAccent].d,uiAmoled);
+  LS('ui_accent',PAL[uiAccent].a);LS('ui_dim',PAL[uiAccent].d);LS('ui_amoled',uiAmoled?'1':'0');
+  renderSwatches();const am=$('#amoled');if(am){am.checked=uiAmoled;am.onchange=()=>toggleAmoled(am.checked);}}
 async function saveLog(kind){
   const dir='/sdcard/Prebuild',ts=Date.now();
   const f=kind==='dmesg'?`${dir}/dmesg-${ts}.txt`:`${dir}/last_kmsg-${ts}.txt`;
@@ -259,6 +294,7 @@ document.addEventListener('click',e=>{
   if(opt){const c=opt.closest('.csel');setSel(c.id,opt.dataset.v);c.classList.remove('open');c.querySelector('.csel-menu').classList.add('hidden');
     if(c.id.indexOf('gov')===0||c.id==='gpuGov')markDirty();return;}
   closeSelects(null);
+  const sw=e.target.closest('[data-sw]');if(sw){selectAccent(+sw.dataset.sw);return;}
   const tb=e.target.closest('.tabs button');if(tb){switchTab(tb.dataset.tab);return;}
   const pb=e.target.closest('[data-p]');if(pb){document.querySelectorAll('#profiles button').forEach(b=>b.classList.remove('active'));pb.classList.add('active');curProfile=pb.dataset.p;applyProfile(curProfile);toast('Perfil: '+pb.textContent);}
 });

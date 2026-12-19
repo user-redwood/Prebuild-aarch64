@@ -140,3 +140,8 @@ select{width:100%;background:#0e1210;color:var(--txt);border:1px solid var(--lin
   padding:13px 15px;color:var(--txt);font-size:14px;font-weight:600;text-align:left}
 .tool small{color:var(--dim);font-weight:500;font-size:11px}
 .tool:active{border-color:var(--accent);background:var(--accent-dim)}
+.swatches{display:flex;flex-wrap:wrap;gap:13px;margin:6px 0 10px}
+.swatch{width:30px;height:30px;border-radius:50%;border:2px solid transparent;position:relative}
+.swatch.sel{border-color:var(--txt)}
+.swatch.sel:after{content:"✓";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+  color:#04120c;font-size:14px;font-weight:800}
