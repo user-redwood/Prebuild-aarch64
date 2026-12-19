@@ -42,3 +42,19 @@ tier_for() { # $1=idx  $2=total
 
 GPU=/sys/class/kgsl/kgsl-3d0
 GPUDEV=/sys/class/kgsl/kgsl-3d0/devfreq
+
+# no do Goodix: taxa de report do toque (480/240 Hz)
+touch_node() { find /sys -name switch_report_rate -not -path '*/trace/*' 2>/dev/null | head -1; }
+
+# liga/desliga throttling termico (reversivel)
+thermal_set() { # $1 = on|off
+  if [ "$1" = "off" ]; then
+    for z in /sys/class/thermal/thermal_zone*/mode; do [ -e "$z" ] && w "$z" disabled; done
+    stop vendor.thermal-engine 2>/dev/null; stop thermal-engine 2>/dev/null
+    log "thermal: DESATIVADO"
+  else
+    for z in /sys/class/thermal/thermal_zone*/mode; do [ -e "$z" ] && w "$z" enabled; done
+    start vendor.thermal-engine 2>/dev/null; start thermal-engine 2>/dev/null
+    log "thermal: ATIVADO"
+  fi
+}

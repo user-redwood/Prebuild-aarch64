@@ -23,6 +23,7 @@ APPLY_ZRAM=1;  APPLY_VM=1;    APPLY_SCHEDUTIL=1
 LITTLE_UP=2000; LITTLE_DOWN=10000
 BIG_UP=1000;    BIG_DOWN=20000
 PRIME_UP=500;   PRIME_DOWN=20000
+THERMAL=on; TOUCH_480=1
 [ -f "$CONF" ] && . "$CONF"
 
 # espera cpufreq (ate ~30s) - util no boot
@@ -71,6 +72,16 @@ if [ "$APPLY_VM" = "1" ]; then
   w /proc/sys/vm/dirty_writeback_centisecs 1000
   w /proc/sys/vm/vfs_cache_pressure 80
   w /proc/sys/vm/stat_interval 10
+fi
+
+# ---- Extras ----
+# throttling termico
+if [ "$THERMAL" = "off" ]; then thermal_set off; else thermal_set on; fi
+
+# taxa de toque (480/240 Hz)
+tn=$(touch_node)
+if [ -n "$tn" ]; then
+  if [ "$TOUCH_480" = "0" ]; then w "$tn" 0; else w "$tn" 1; fi
 fi
 
 log "=== apply concluido (perfil=$PROFILE) ==="

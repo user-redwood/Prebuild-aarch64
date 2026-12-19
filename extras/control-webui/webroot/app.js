@@ -10,6 +10,8 @@ const TIERS = {
 let clusters = [];   // {tier,path,gov,cmax,cmin,cur,freqs[],govs[]}
 let gpu = null;      // {gov,max,min,cur,freqs[],govs[]}
 let conf = {};       // chaves salvas
+let touchVal = '1';  // estado vivo da taxa de toque
+let thermalMode = 'enabled';
 
 /* ---- ponte KSU ---- */
 function exec(cmd){
@@ -45,6 +47,8 @@ async function load(){
       freqs:f[5].trim().split(/\s+/).map(Number).filter(Boolean).sort((a,b)=>a-b),
       govs:f[6].trim().split(/\s+/).filter(Boolean)
     };
+    else if(f[0]==='TOUCH') touchVal=f[1];
+    else if(f[0]==='THERMAL') thermalMode=f[1];
     else if(f[0]==='CONF') conf[f[1]]=f[2];
   });
   $('#kver').textContent = kver;
@@ -109,6 +113,20 @@ function render(){
   if(conf.APPLY_ZRAM!==undefined) $('#tZram').checked=conf.APPLY_ZRAM!=='0';
   if(conf.APPLY_VM!==undefined) $('#tVm').checked=conf.APPLY_VM!=='0';
   if(conf.APPLY_SCHEDUTIL!==undefined) $('#tSched').checked=conf.APPLY_SCHEDUTIL!=='0';
+
+  // Extras: estado vivo (conf tem prioridade se existir)
+  const tOn = conf.TOUCH_480!==undefined ? conf.TOUCH_480!=='0' : touchVal!=='0';
+  $('#xTouch').checked=tOn;
+  const thOn = conf.THERMAL!==undefined ? conf.THERMAL!=='off' : thermalMode!=='disabled';
+  $('#xThermal').checked=thOn;
+  updThermalSub();
+  $('#xThermal').onchange=updThermalSub;
+}
+function updThermalSub(){
+  const on=$('#xThermal').checked;
+  const el=$('#xThermalSub');
+  if(on){ el.textContent='ligado = protege contra calor (recomendado)'; el.style.color=''; }
+  else  { el.textContent='⚠ DESLIGADO — risco de superaquecimento'; el.style.color='var(--danger)'; }
 }
 
 /* ---- perfis ---- */
@@ -154,6 +172,8 @@ function buildConf(prof){
   L.push('APPLY_ZRAM='+($('#tZram').checked?1:0));
   L.push('APPLY_VM='+($('#tVm').checked?1:0));
   L.push('APPLY_SCHEDUTIL='+($('#tSched').checked?1:0));
+  L.push('TOUCH_480='+($('#xTouch').checked?1:0));
+  L.push('THERMAL='+($('#xThermal').checked?'on':'off'));
   return L.join('\n')+'\n';
 }
 async function save(prof){
@@ -183,6 +203,7 @@ $('#btnReset').onclick=async()=>{
   if(gpu){ if(gpu.govs.includes('msm-adreno-tz'))$('#gpuGov').value='msm-adreno-tz';
     $('#gpuMax').value=gpu.freqs.length-1; $('#gpuMin').value=0; $('#gpuMax').oninput(); }
   $('#tZram').checked=$('#tVm').checked=$('#tSched').checked=true;
+  $('#xTouch').checked=true; $('#xThermal').checked=true; updThermalSub();
   toast('Restaurado (schedutil, full range)');
 };
 

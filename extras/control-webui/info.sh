@@ -32,6 +32,12 @@ if [ -d "$GPUDEV" ]; then
   echo "GPU|$ggov|$gmax|$gmin|$gcur|$gaf|$gag"
 fi
 
+# Extras: taxa de toque e estado termico
+tn=$(touch_node)
+[ -n "$tn" ] && echo "TOUCH|$(cat "$tn" 2>/dev/null)"
+tz=$(cat /sys/class/thermal/thermal_zone0/mode 2>/dev/null)
+echo "THERMAL|$tz"
+
 # conf salvo (chave|valor)
 if [ -f "$CONF" ]; then
   while IFS='=' read -r k v; do
