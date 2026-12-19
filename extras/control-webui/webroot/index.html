@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Prebuild Control</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header>
+  <h1>Prebuild Control</h1>
+  <div class="kv" id="kver">—</div>
+  <div class="badge ok hidden" id="badgeOk"><span class="dot"></span>Kernel Prebuild</div>
+  <div class="badge bad hidden" id="badgeBad"><span class="dot"></span>Kernel incompatível</div>
+</header>
+
+<!-- tela de bloqueio -->
+<div class="lock hidden" id="lock">
+  <div class="ic">🔒</div>
+  <h2>Kernel não suportado</h2>
+  <p id="lockMsg">Este painel só funciona no kernel Prebuild (redwood).</p>
+</div>
+
+<!-- painel -->
+<div id="panel" class="hidden">
+
+  <div class="seg" id="profiles">
+    <button data-p="battery">Bateria</button>
+    <button data-p="balanced" class="active">Equilíbrio</button>
+    <button data-p="performance">Desempenho</button>
+  </div>
+
+  <div id="clusters"></div>
+
+  <div class="card hidden" id="gpuCard">
+    <h2>GPU <span class="tag">Adreno 642L</span></h2>
+    <div class="cur" id="gpuCur">—</div>
+    <div class="row">
+      <div class="lbl"><span>Governor</span></div>
+      <select id="gpuGov"></select>
+    </div>
+    <div class="row">
+      <div class="lbl"><span>Freq. máxima</span><span id="gpuMaxL">—</span></div>
+      <input type="range" id="gpuMax" min="0" max="0" value="0">
+    </div>
+    <div class="row">
+      <div class="lbl"><span>Freq. mínima</span><span id="gpuMinL">—</span></div>
+      <input type="range" id="gpuMin" min="0" max="0" value="0">
+    </div>
+    <button class="btn-max" data-gpumax>⚡ Forçar clock máximo (GPU)</button>
+  </div>
+
+  <div class="card">
+    <h2>Tuning</h2>
+    <div class="cur">Ajustes de memória e resposta (reversíveis)</div>
+    <div class="toggle">
+      <div class="t-txt"><b>zram page-cluster</b><small>sem readahead no swap (menos latência)</small></div>
+      <label class="sw"><input type="checkbox" id="tZram" checked><span class="sl"></span></label>
+    </div>
+    <div class="toggle">
+      <div class="t-txt"><b>VM / cache</b><small>dirty ratios, vfs_cache_pressure</small></div>
+      <label class="sw"><input type="checkbox" id="tVm" checked><span class="sl"></span></label>
+    </div>
+    <div class="toggle">
+      <div class="t-txt"><b>schedutil por cluster</b><small>rate limits (resposta × estabilidade)</small></div>
+      <label class="sw"><input type="checkbox" id="tSched" checked><span class="sl"></span></label>
+    </div>
+  </div>
+
+</div>
+
+<div class="bar hidden" id="bar">
+  <button class="reset" id="btnReset">Restaurar</button>
+  <button class="apply" id="btnApply">Aplicar</button>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="app.js"></script>
+</body>
+</html>
