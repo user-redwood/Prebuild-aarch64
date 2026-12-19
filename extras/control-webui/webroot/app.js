@@ -6,7 +6,7 @@ const GB=1073741824;
 
 let clusters=[],gpu=null,conf={},touchVal='1',thermalMode='enabled';
 let zram=null,batt=null,feats=[],monTimer=null,curProfile='balanced';
-let dirty=false,hasApplied=false;
+let dirty=false,hasApplied=false,home={},curTab='home';
 
 function exec(cmd){return new Promise(res=>{
   if(typeof ksu==='undefined'||!ksu.exec){res({errno:1,stdout:'',stderr:'no ksu'});return;}
@@ -46,10 +46,11 @@ function markDirty(){dirty=true;updateBar();}
 async function load(){
   const r=await exec(`sh ${MOD}/info.sh`);
   if(r.errno&&!r.stdout){$('#lockMsg').textContent='Abra este painel pelo app do KernelSU-Next.';showLock();return;}
-  clusters=[];gpu=null;conf={};let gate='bad',kver='—';
+  clusters=[];gpu=null;conf={};home={};let gate='bad',kver='—';
   r.stdout.split('\n').forEach(l=>{const f=l.split('|');if(!f[0])return;
     if(f[0]==='KVER')kver=f[1];
     else if(f[0]==='GATE')gate=f[1];
+    else if(f[0]==='HOME')home[f[1]]=f.slice(2).join('|');
     else if(f[0]==='CLUSTER')clusters.push({tier:f[1],path:f[2],gov:f[3],cmax:+f[4],cmin:+f[5],cur:+f[6],
       freqs:f[7].trim().split(/\s+/).map(Number).filter(Boolean).sort((a,b)=>a-b),
       govs:f[8].trim().split(/\s+/).filter(Boolean)});
@@ -64,7 +65,32 @@ async function load(){
   if(gate!=='ok'){showLock();return;}
   $('#badgeOk').classList.remove('hidden');$('#tabs').classList.remove('hidden');
   hasApplied=Object.keys(conf).length>0;dirty=false;
-  renderPanel();updateBar();loadZram();
+  renderHome();renderPanel();loadZram();switchTab(curTab);
+}
+function renderHome(){
+  $('#homeChip').textContent=home.device||home.kernel||'—';
+  const rows=[
+    ['Dispositivo',home.device],
+    ['Versão do Linux',home.linux],
+    ['Kernel',home.kernel],
+    ['Arquitetura',home.arch],
+    ['Root/Variante',home.variant],
+    ['Assinatura',home.sig?('Prebuild · v'+home.sig):null],
+    ['SUSFS',home.susfs],
+    ['Ativo há',fmtUptime(home.uptime)]
+  ].filter(r=>r[1]);
+  $('#homeStatus').innerHTML=rows.map(r=>`<div class="krow"><span>${r[0]}</span><b>${r[1]}</b></div>`).join('');
+}
+function fmtUptime(s){s=+s;if(!s)return '';const d=Math.floor(s/86400),h=Math.floor(s%86400/3600),m=Math.floor(s%3600/60);
+  return (d?d+'d ':'')+(h?h+'h ':'')+m+'min';}
+async function saveLog(kind){
+  const dir='/sdcard/Prebuild',ts=Date.now();
+  const f=kind==='dmesg'?`${dir}/dmesg-${ts}.txt`:`${dir}/last_kmsg-${ts}.txt`;
+  const cmd=kind==='dmesg'
+    ?`mkdir -p ${dir}; dmesg > ${f} 2>/dev/null; echo ${f}`
+    :`mkdir -p ${dir}; (cat /sys/fs/pstore/console-ramoops-0 2>/dev/null || cat /proc/last_kmsg 2>/dev/null) > ${f}; echo ${f}`;
+  const r=await exec(cmd),out=(r.stdout||'').trim();
+  toast(out?('Salvo: '+out):'Falha ao salvar');
 }
 function showLock(){$('#badgeBad').classList.remove('hidden');$('#lock').classList.remove('hidden');
   document.querySelectorAll('.tabview').forEach(s=>s.classList.add('hidden'));$('#bar').classList.add('hidden');}
@@ -72,7 +98,6 @@ function showLock(){$('#badgeBad').classList.remove('hidden');$('#lock').classLi
 /* ---------- PAINEL ---------- */
 function freqRow(id,label,freqs,v){return `<div class="row"><div class="lbl"><span>${label}</span><span id="${id}L">${mhzCpu(freqs[v])}</span></div><input type="range" id="${id}" min="0" max="${freqs.length-1}" value="${v}"></div>`;}
 function renderPanel(){
-  $('#tab-panel').classList.remove('hidden');
   const host=$('#clusters');host.innerHTML='';
   clusters.forEach((c,ci)=>{const m=TIERS[c.tier]||{name:c.tier,tag:''};
     const maxI=idxOf(c.freqs,c.cmax),minI=idxOf(c.freqs,c.cmin);
@@ -217,6 +242,7 @@ function applyProfile(p){clusters.forEach((c,ci)=>{const mx=$('#max'+ci),mn=$('#
 
 /* ---------- abas ---------- */
 function switchTab(t){
+  curTab=t;
   document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('active',b.dataset.tab===t));
   document.querySelectorAll('.tabview').forEach(s=>s.classList.add('hidden'));
   $('#tab-'+t).classList.remove('hidden');
@@ -240,5 +266,7 @@ $('#btnApply').onclick=defineMain;
 $('#btnReset').onclick=revert;
 $('#zApply').onclick=applyZram;
 $('#cApply').onclick=applyBatt;
+$('#toolDmesg').onclick=()=>saveLog('dmesg');
+$('#toolKmsg').onclick=()=>saveLog('kmsg');
 
 load();

@@ -6,6 +6,28 @@ MODDIR=${0%/*}
 echo "KVER|$(uname -r 2>/dev/null)"
 if is_prebuild_kernel; then echo "GATE|ok"; else echo "GATE|bad"; fi
 
+# ---- dados da aba Inicio ----
+dev="$(cat "$PBK_DEV" 2>/dev/null)"
+model="$(getprop ro.product.marketname 2>/dev/null)"
+[ -z "$model" ] && model="$(getprop ro.product.model 2>/dev/null)"
+[ -z "$model" ] && model="$dev"
+[ -n "$dev" ] && [ "$model" != "$dev" ] && model="$model ($dev)"
+variant="desconhecida"
+[ -d /data/adb/ksu ] && variant="KernelSU-Next"
+[ -d /data/adb/ap ] && variant="APatch"
+[ -d /data/adb/magisk ] && [ "$variant" = "desconhecida" ] && variant="Magisk"
+susfs="$(cat /sys/kernel/susfs_version 2>/dev/null)"
+[ -z "$susfs" ] && command -v susfs >/dev/null 2>&1 && susfs="$(susfs version 2>/dev/null)"
+up="$(cut -d. -f1 /proc/uptime 2>/dev/null)"
+echo "HOME|device|$model"
+echo "HOME|linux|$(uname -r 2>/dev/null | cut -d- -f1)"
+echo "HOME|kernel|$(uname -r 2>/dev/null)"
+echo "HOME|arch|$(uname -m 2>/dev/null)"
+echo "HOME|variant|$variant"
+echo "HOME|sig|$(cat "$PBK_VER" 2>/dev/null)"
+[ -n "$susfs" ] && echo "HOME|susfs|$susfs"
+echo "HOME|uptime|$up"
+
 N=$(list_policies_sorted | grep -c .)
 idx=0
 list_policies_sorted | while IFS=' ' read -r mf p; do

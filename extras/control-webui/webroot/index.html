@@ -14,7 +14,8 @@
   <div class="badge ok hidden" id="badgeOk"><span class="dot"></span>Kernel Prebuild</div>
   <div class="badge bad hidden" id="badgeBad"><span class="dot"></span>Kernel incompatível</div>
   <nav class="tabs hidden" id="tabs">
-    <button data-tab="panel" class="active">Painel</button>
+    <button data-tab="home" class="active">Início</button>
+    <button data-tab="panel">Painel</button>
     <button data-tab="monitor">Monitor</button>
     <button data-tab="battery">Bateria</button>
     <button data-tab="kernel">Kernel</button>
@@ -27,8 +28,30 @@
   <p id="lockMsg">Este painel só funciona no kernel Prebuild (redwood).</p>
 </div>
 
+<!-- ======== INÍCIO ======== -->
+<section id="tab-home" class="tabview">
+  <div class="welcome">
+    <div class="logo"><svg viewBox="0 0 24 24" width="34" height="34" fill="none"><path d="M13 2 4 14h6l-1 8 9-12h-6z" fill="currentColor"/></svg></div>
+    <h2>Bem-vindo ao Prebuild Engine</h2>
+    <p>Painel de ajuste do kernel Prebuild</p>
+    <div class="chip" id="homeChip">—</div>
+  </div>
+
+  <div class="card">
+    <h2>Status do kernel</h2>
+    <div class="ktable" id="homeStatus"></div>
+  </div>
+
+  <div class="card">
+    <h2>Ferramentas</h2>
+    <div class="cur">Coleta de logs para diagnóstico</div>
+    <button class="tool" id="toolDmesg"><span>Salvar dmesg</span><small>→ /sdcard/Prebuild</small></button>
+    <button class="tool" id="toolKmsg"><span>Salvar last_kmsg</span><small>log do boot anterior</small></button>
+  </div>
+</section>
+
 <!-- ======== PAINEL ======== -->
-<section id="tab-panel" class="tabview">
+<section id="tab-panel" class="tabview hidden">
   <div class="seg" id="profiles">
     <button data-p="battery">Bateria</button>
     <button data-p="balanced" class="active">Equilíbrio</button>

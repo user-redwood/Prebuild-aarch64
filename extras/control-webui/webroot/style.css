@@ -117,3 +117,26 @@ select{width:100%;background:#0e1210;color:var(--txt);border:1px solid var(--lin
 .feat .f-txt b{display:block;font-size:14px}
 .feat .f-txt small{color:var(--dim);font-size:12px}
 .feat .na{color:var(--dim);font-size:12px}
+
+/* ---------- aba Início ---------- */
+.welcome{text-align:center;padding:18px 0 4px}
+.welcome .logo{width:68px;height:68px;margin:0 auto 14px;border-radius:20px;color:var(--accent);
+  display:flex;align-items:center;justify-content:center;
+  background:var(--card-bg);border:1px solid var(--line);box-shadow:0 0 0 6px var(--accent-dim)}
+.welcome h2{margin:0;font-size:21px;font-weight:700;letter-spacing:.2px}
+.welcome p{margin:5px 0 0;color:var(--dim);font-size:13px}
+.chip{display:inline-flex;align-items:center;gap:7px;margin-top:14px;
+  background:var(--accent-dim);color:var(--accent);font-weight:700;font-size:13px;
+  padding:8px 16px;border-radius:999px}
+.chip:before{content:"";width:8px;height:8px;border-radius:2px;background:currentColor}
+.ktable{margin-top:2px}
+.krow{display:flex;justify-content:space-between;align-items:center;gap:12px;
+  padding:11px 0;border-bottom:1px solid var(--line)}
+.krow:last-child{border-bottom:0}
+.krow span{color:var(--dim);font-size:13px;flex:none}
+.krow b{font-weight:700;text-align:right;font-variant-numeric:tabular-nums;word-break:break-word}
+.tool{width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;
+  margin-top:10px;background:#0e1210;border:1px solid var(--line);border-radius:12px;
+  padding:13px 15px;color:var(--txt);font-size:14px;font-weight:600;text-align:left}
+.tool small{color:var(--dim);font-weight:500;font-size:11px}
+.tool:active{border-color:var(--accent);background:var(--accent-dim)}
