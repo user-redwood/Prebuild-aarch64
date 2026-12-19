@@ -1,7 +1,7 @@
 #!/system/bin/sh
 SKIPUNZIP=0
 
-ui_print "- Prebuild Control (redwood)"
+ui_print "- Prebuild Engine Py (redwood)"
 
 # Trava: so instala no kernel Prebuild
 # Preferencial: no de assinatura; fallback: LOCALVERSION + nf_ttl_fix.

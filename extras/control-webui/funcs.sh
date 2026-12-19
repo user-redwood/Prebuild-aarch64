@@ -1,5 +1,5 @@
 #!/system/bin/sh
-# Funcoes compartilhadas do Prebuild Control.
+# Funcoes compartilhadas do Prebuild Engine Py.
 # Trava de kernel + deteccao de clusters + helpers de escrita.
 
 PBK_SIG="prebuild-aarch64"
