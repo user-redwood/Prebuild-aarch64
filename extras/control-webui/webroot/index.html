@@ -11,21 +11,21 @@
 <header>
   <h1>Prebuild Engine Py</h1>
   <div class="kv" id="kver">—</div>
-  <div class="badge ok hidden" id="badgeOk"><span class="dot"></span>Kernel Prebuild</div>
-  <div class="badge bad hidden" id="badgeBad"><span class="dot"></span>Kernel incompatível</div>
+  <div class="badge ok hidden" id="badgeOk"><span class="dot"></span><span data-i18n="badge_ok">Kernel Prebuild</span></div>
+  <div class="badge bad hidden" id="badgeBad"><span class="dot"></span><span data-i18n="badge_bad">Kernel incompatível</span></div>
   <nav class="tabs hidden" id="tabs">
-    <button data-tab="home" class="active">Início</button>
-    <button data-tab="panel">Painel</button>
-    <button data-tab="monitor">Monitor</button>
-    <button data-tab="battery">Bateria</button>
-    <button data-tab="kernel">Kernel</button>
+    <button data-tab="home" class="active" data-i18n="tab_home">Início</button>
+    <button data-tab="panel" data-i18n="tab_panel">Painel</button>
+    <button data-tab="monitor" data-i18n="tab_monitor">Monitor</button>
+    <button data-tab="battery" data-i18n="tab_battery">Bateria</button>
+    <button data-tab="kernel" data-i18n="tab_kernel">Kernel</button>
   </nav>
 </header>
 
 <div class="lock hidden" id="lock">
   <div class="ic">🔒</div>
-  <h2>Kernel não suportado</h2>
-  <p id="lockMsg">Este painel só funciona no kernel Prebuild (redwood).</p>
+  <h2 data-i18n="lock_h">Kernel não suportado</h2>
+  <p id="lockMsg" data-i18n="lock_p">Este painel só funciona no kernel Prebuild (redwood).</p>
 </div>
 
 <!-- ======== INÍCIO ======== -->
@@ -53,29 +53,30 @@
                  ..........   .........................................   ....
                     .......................................................
                            . .. .. ..  ..     ...........        ...</pre>
-    <h2>Bem-vindo ao Prebuild Engine</h2>
-    <p>Painel de ajuste do kernel Prebuild</p>
+    <h2 data-i18n="welcome_h">Bem-vindo ao Prebuild Engine</h2>
+    <p data-i18n="welcome_p">Painel de ajuste do kernel Prebuild</p>
     <div class="chip" id="homeChip">—</div>
   </div>
 
   <div class="card">
-    <h2>Status do kernel</h2>
+    <h2 data-i18n="card_status">Status do kernel</h2>
     <div class="ktable" id="homeStatus"></div>
   </div>
 
   <div class="card">
-    <h2>Ferramentas</h2>
-    <div class="cur">Coleta de logs para diagnóstico</div>
-    <button class="tool" id="toolDmesg"><span>Salvar dmesg</span><small>→ /sdcard/Prebuild</small></button>
-    <button class="tool" id="toolKmsg"><span>Salvar last_kmsg</span><small>log do boot anterior</small></button>
+    <h2 data-i18n="card_tools">Ferramentas</h2>
+    <div class="cur" data-i18n="tools_sub">Coleta de logs para diagnóstico</div>
+    <button class="tool" id="toolDmesg"><span data-i18n="tool_dmesg">Salvar dmesg</span><small>→ /sdcard/Prebuild</small></button>
+    <button class="tool" id="toolKmsg"><span data-i18n="tool_kmsg">Salvar last_kmsg</span><small data-i18n="tool_kmsg_s">log do boot anterior</small></button>
   </div>
 
   <div class="card">
-    <h2>Aparência</h2>
-    <div class="cur">Cor de destaque e fundo</div>
+    <h2 data-i18n="card_appear">Aparência</h2>
+    <div class="cur" data-i18n="appear_sub">Idioma, cor de destaque e fundo</div>
+    <div class="row"><div class="lbl"><span data-i18n="lang_lbl">Idioma</span></div><div id="langWrap"></div></div>
     <div class="swatches" id="swatches"></div>
     <div class="toggle">
-      <div class="t-txt"><b>Full AMOLED</b><small>fundo preto puro (economia em telas OLED)</small></div>
+      <div class="t-txt"><b data-i18n="amoled">Full AMOLED</b><small data-i18n="amoled_s">fundo preto puro (economia em telas OLED)</small></div>
       <label class="sw"><input type="checkbox" id="amoled"><span class="sl"></span></label>
     </div>
   </div>
@@ -84,9 +85,9 @@
 <!-- ======== PAINEL ======== -->
 <section id="tab-panel" class="tabview hidden">
   <div class="seg" id="profiles">
-    <button data-p="battery">Bateria</button>
-    <button data-p="balanced" class="active">Equilíbrio</button>
-    <button data-p="performance">Desempenho</button>
+    <button data-p="battery" data-i18n="prof_batt">Bateria</button>
+    <button data-p="balanced" class="active" data-i18n="prof_bal">Equilíbrio</button>
+    <button data-p="performance" data-i18n="prof_perf">Desempenho</button>
   </div>
 
   <div id="clusters"></div>
@@ -94,83 +95,91 @@
   <div class="card hidden" id="gpuCard">
     <h2>GPU <span class="tag">Adreno 642L</span></h2>
     <div class="cur" id="gpuCur">—</div>
-    <div class="row"><div class="lbl"><span>Governor</span></div><div id="gpuGovWrap"></div></div>
-    <div class="row"><div class="lbl"><span>Freq. máxima</span><span id="gpuMaxL">—</span></div><input type="range" id="gpuMax" min="0" max="0" value="0"></div>
-    <div class="row"><div class="lbl"><span>Freq. mínima</span><span id="gpuMinL">—</span></div><input type="range" id="gpuMin" min="0" max="0" value="0"></div>
-    <button class="btn-max" data-gpumax>Forçar clock máximo (GPU)</button>
+    <div class="row"><div class="lbl"><span data-i18n="gov">Governor</span></div><div id="gpuGovWrap"></div></div>
+    <div class="row"><div class="lbl"><span data-i18n="fmax">Freq. máxima</span><span id="gpuMaxL">—</span></div><input type="range" id="gpuMax" min="0" max="0" value="0"></div>
+    <div class="row"><div class="lbl"><span data-i18n="fmin">Freq. mínima</span><span id="gpuMinL">—</span></div><input type="range" id="gpuMin" min="0" max="0" value="0"></div>
+    <button class="btn-max" data-gpumax data-i18n="force_max_gpu">Forçar clock máximo (GPU)</button>
   </div>
 
   <div class="card hidden" id="zramCard">
     <h2>ZRAM <span class="tag" id="zramState">—</span></h2>
     <div class="cur" id="zramCur">—</div>
     <div class="toggle">
-      <div class="t-txt"><b>ZRAM ativo</b><small>swap comprimido na RAM</small></div>
+      <div class="t-txt"><b data-i18n="zram_on">ZRAM ativo</b><small data-i18n="zram_on_s">swap comprimido na RAM</small></div>
       <label class="sw"><input type="checkbox" id="zEnabled" checked><span class="sl"></span></label>
     </div>
-    <div class="row"><div class="lbl"><span>Algoritmo</span></div><div id="zAlgoWrap"></div></div>
-    <div class="row"><div class="lbl"><span>Tamanho</span><span id="zSizeL">—</span></div><input type="range" id="zSize" min="1" max="8" step="1" value="4"></div>
-    <button class="btn-max" id="zApply">Aplicar ZRAM (recria o swap)</button>
+    <div class="row"><div class="lbl"><span data-i18n="algo">Algoritmo</span></div><div id="zAlgoWrap"></div></div>
+    <div class="row"><div class="lbl"><span data-i18n="size">Tamanho</span><span id="zSizeL">—</span></div><input type="range" id="zSize" min="1" max="8" step="1" value="4"></div>
+    <button class="btn-max" id="zApply" data-i18n="zram_apply">Aplicar ZRAM (recria o swap)</button>
   </div>
 
   <div class="card">
-    <h2>Extras</h2>
-    <div class="cur">Térmico e toque (específicos do redwood)</div>
+    <h2 data-i18n="card_extras">Extras</h2>
+    <div class="cur" data-i18n="extras_sub">Térmico e toque (específicos do redwood)</div>
     <div class="toggle">
-      <div class="t-txt"><b>Taxa de toque 480 Hz</b><small>desligado = 240 Hz (mais bateria)</small></div>
+      <div class="t-txt"><b data-i18n="touch480">Taxa de toque 480 Hz</b><small data-i18n="touch480_s">desligado = 240 Hz (mais bateria)</small></div>
       <label class="sw"><input type="checkbox" id="xTouch" checked><span class="sl"></span></label>
     </div>
     <div class="toggle">
-      <div class="t-txt"><b>Throttling térmico</b><small id="xThermalSub">ligado = protege contra calor (recomendado)</small></div>
+      <div class="t-txt"><b data-i18n="thermal">Throttling térmico</b><small id="xThermalSub">ligado = protege contra calor (recomendado)</small></div>
       <label class="sw"><input type="checkbox" id="xThermal" checked><span class="sl"></span></label>
     </div>
   </div>
 
   <div class="card">
-    <h2>Tuning</h2>
-    <div class="cur">Ajustes de memória e resposta (reversíveis)</div>
-    <div class="toggle"><div class="t-txt"><b>zram page-cluster</b><small>sem readahead no swap</small></div><label class="sw"><input type="checkbox" id="tZram" checked><span class="sl"></span></label></div>
-    <div class="toggle"><div class="t-txt"><b>VM / cache</b><small>dirty ratios, vfs_cache_pressure</small></div><label class="sw"><input type="checkbox" id="tVm" checked><span class="sl"></span></label></div>
-    <div class="toggle"><div class="t-txt"><b>schedutil por cluster</b><small>rate limits</small></div><label class="sw"><input type="checkbox" id="tSched" checked><span class="sl"></span></label></div>
+    <h2 data-i18n="card_tuning">Tuning</h2>
+    <div class="cur" data-i18n="tuning_sub">Ajustes de memória e resposta (reversíveis)</div>
+    <div class="toggle"><div class="t-txt"><b data-i18n="t_zram">zram page-cluster</b><small data-i18n="t_zram_s">sem readahead no swap</small></div><label class="sw"><input type="checkbox" id="tZram" checked><span class="sl"></span></label></div>
+    <div class="toggle"><div class="t-txt"><b data-i18n="t_vm">VM / cache</b><small data-i18n="t_vm_s">dirty ratios, vfs_cache_pressure</small></div><label class="sw"><input type="checkbox" id="tVm" checked><span class="sl"></span></label></div>
+    <div class="toggle"><div class="t-txt"><b data-i18n="t_sched">schedutil por cluster</b><small data-i18n="t_sched_s">rate limits</small></div><label class="sw"><input type="checkbox" id="tSched" checked><span class="sl"></span></label></div>
   </div>
 </section>
 
 <!-- ======== MONITOR ======== -->
 <section id="tab-monitor" class="tabview hidden">
-  <div class="card"><h2>CPU</h2><div id="monCpu" class="mon">—</div></div>
-  <div class="card"><h2>GPU</h2><div id="monGpu" class="mon">—</div></div>
-  <div class="card"><h2>Temperaturas</h2><div id="monTemp" class="mon">—</div></div>
-  <div class="card"><h2>Bateria</h2><div id="monBatt" class="mon">—</div></div>
+  <div class="card mon-gate" id="monGate">
+    <h2 data-i18n="mon_title">Monitor em tempo real</h2>
+    <div class="cur" data-i18n="mon_gate_sub">Atualiza frequências, uso e temperaturas ao vivo</div>
+    <button class="btn-max" id="monStart" data-i18n="mon_start">Iniciar monitor</button>
+  </div>
+  <div id="monLive" class="hidden">
+    <button class="tool mon-stop" id="monStop"><span data-i18n="mon_stop">Pausar monitor</span><small>●</small></button>
+    <div class="card"><h2 data-i18n="mon_cpu">CPU</h2><div id="monCpu" class="mon">—</div></div>
+    <div class="card"><h2 data-i18n="mon_gpu">GPU</h2><div id="monGpu" class="mon">—</div></div>
+    <div class="card"><h2 data-i18n="mon_temp">Temperaturas</h2><div id="monTemp" class="mon">—</div></div>
+    <div class="card"><h2 data-i18n="mon_batt">Bateria</h2><div id="monBatt" class="mon">—</div></div>
+  </div>
 </section>
 
 <!-- ======== BATERIA ======== -->
 <section id="tab-battery" class="tabview hidden">
   <div class="card" id="battCard">
-    <h2>Controle de carga</h2>
+    <h2 data-i18n="batt_ctrl">Controle de carga</h2>
     <div class="cur" id="battCur">—</div>
     <div class="toggle">
-      <div class="t-txt"><b>Pausar carga agora</b><small>para de carregar imediatamente</small></div>
+      <div class="t-txt"><b data-i18n="batt_pause">Pausar carga agora</b><small data-i18n="batt_pause_s">para de carregar imediatamente</small></div>
       <label class="sw"><input type="checkbox" id="cPause"><span class="sl"></span></label>
     </div>
     <div class="row">
-      <div class="lbl"><span>Limite de carga</span><span id="cLimitL">100%</span></div>
+      <div class="lbl"><span data-i18n="batt_limit">Limite de carga</span><span id="cLimitL">100%</span></div>
       <input type="range" id="cLimit" min="50" max="100" step="5" value="100">
     </div>
-    <div class="cur" id="cHint" style="margin-top:8px">100% = sem limite. Abaixo disso, um monitor pausa a carga ao atingir o valor.</div>
-    <button class="btn-max" id="cApply">Aplicar controle de carga</button>
+    <div class="cur" id="cHint" style="margin-top:8px" data-i18n="batt_hint">100% = sem limite. Abaixo disso, um monitor pausa a carga ao atingir o valor.</div>
+    <button class="btn-max" id="cApply" data-i18n="batt_apply">Aplicar controle de carga</button>
   </div>
 </section>
 
 <!-- ======== KERNEL ======== -->
 <section id="tab-kernel" class="tabview hidden">
-  <div class="card"><h2>Funções do kernel Prebuild</h2>
-    <div class="cur">Controla nós expostos pelo próprio kernel</div>
+  <div class="card"><h2 data-i18n="kernel_fn">Funções do kernel Prebuild</h2>
+    <div class="cur" data-i18n="kernel_fn_sub">Controla nós expostos pelo próprio kernel</div>
     <div id="featList">—</div>
   </div>
 </section>
 
 <div class="bar hidden" id="bar">
-  <button class="reset hidden" id="btnReset">Reverter ao padrão</button>
-  <button class="apply hidden" id="btnApply">Definir</button>
+  <button class="reset hidden" id="btnReset" data-i18n="bar_reset">Reverter ao padrão</button>
+  <button class="apply hidden" id="btnApply" data-i18n="bar_apply">Definir</button>
 </div>
 
 <div class="toast" id="toast"></div>

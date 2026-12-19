@@ -1,52 +1,48 @@
 #!/system/bin/sh
-# Camada de features do kernel Prebuild: nós sysfs expostos pelo kernel.
-# Base para controlar funções do kernel pela WebUI (extensível).
-# Tabela: id|rótulo|path|tipo|opções   (tipo: toggle=0/1, keyval=lista)
+# Camada generica de features do kernel: le/escreve nos sysfs por caminho.
+# A UI (webroot/tweaks.json) e a fonte da verdade; este script nao tem tabela.
+# Persiste "path=valor" em features.conf e reaplica no boot (apply_saved).
 MODDIR="${0%/*}/.."
 . "$MODDIR/funcs.sh"
 DATA=/data/adb/prebuild_control
 CONF_F="$DATA/features.conf"
 mkdir -p "$DATA" 2>/dev/null
 
-feat_table(){
-cat <<EOF
-ttl|TTL/hop-limit fixo (tethering)|/sys/module/nf_ttl_fix/parameters/ttl_value|keyval|0:desligado,65:ligado
-EOF
+# so permite caminhos de kernel (nao e para escrever em qualquer lugar)
+ok_path(){ case "$1" in /sys/*|/proc/*) return 0;; *) return 1;; esac }
+
+get(){ # $1 path -> avail=0/1 e val=
+  if ok_path "$1" && [ -e "$1" ]; then
+    printf 'avail=1\nval=%s\n' "$(cat "$1" 2>/dev/null)"
+  else
+    echo 'avail=0'
+  fi
 }
 
-list(){
-  feat_table | while IFS='|' read -r id lbl path type opt; do
-    [ -z "$id" ] && continue
-    cur=""; [ -n "$path" ] && [ -e "$path" ] && cur=$(cat "$path" 2>/dev/null)
-    avail=0; [ -n "$path" ] && [ -e "$path" ] && avail=1
-    echo "FEAT|$id|$lbl|$type|$avail|$cur|$opt"
-  done
-}
-
-set_feat(){ # $1 id  $2 value
-  feat_table | while IFS='|' read -r id lbl path type opt; do
-    [ "$id" = "$1" ] || continue
-    [ -n "$path" ] && w "$path" "$2"
-  done
-  # persiste
-  mkdir -p "$DATA"; grep -v "^$1=" "$CONF_F" 2>/dev/null > "$CONF_F.tmp"; mv "$CONF_F.tmp" "$CONF_F" 2>/dev/null
-  echo "$1=$2" >> "$CONF_F"
+set_feat(){ # $1 path  $2 value
+  ok_path "$1" || { echo "error: path"; return 1; }
+  w "$1" "$2"
+  tmp="$CONF_F.tmp"; : > "$tmp"
+  if [ -f "$CONF_F" ]; then
+    while IFS= read -r line; do
+      case "$line" in "$1="*) ;; *) [ -n "$line" ] && echo "$line" >> "$tmp";; esac
+    done < "$CONF_F"
+  fi
+  echo "$1=$2" >> "$tmp"; mv "$tmp" "$CONF_F" 2>/dev/null
   echo ok
 }
 
 apply_saved(){
   [ -f "$CONF_F" ] || return 0
-  while IFS='=' read -r k v; do
-    [ -z "$k" ] && continue
-    feat_table | while IFS='|' read -r id lbl path type opt; do
-      [ "$id" = "$k" ] && [ -n "$path" ] && w "$path" "$v"
-    done
+  while IFS='=' read -r path val; do
+    [ -z "$path" ] && continue
+    ok_path "$path" && w "$path" "$val"
   done < "$CONF_F"
 }
 
 case "$1" in
-  list) list;;
+  get) get "$2";;
   set) set_feat "$2" "$3";;
   apply_saved) is_prebuild_kernel && apply_saved;;
-  *) echo "usage: $0 {list|set id value|apply_saved}";;
+  *) echo "usage: $0 {get path|set path value|apply_saved}";;
 esac

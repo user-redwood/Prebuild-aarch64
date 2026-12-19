@@ -1,0 +1,21 @@
+{
+  "features": [
+    {
+      "id": "ttl",
+      "path": "/sys/module/nf_ttl_fix/parameters/ttl_value",
+      "type": "toggle",
+      "off": "0",
+      "on": "65",
+      "label": {
+        "pt": "TTL/hop-limit fixo (tethering)",
+        "en": "Fixed TTL/hop-limit (tethering)",
+        "es": "TTL/hop-limit fijo (tethering)"
+      },
+      "desc": {
+        "pt": "Mantém o TTL fixo para ocultar o compartilhamento de internet",
+        "en": "Keeps TTL fixed to hide tethering from the carrier",
+        "es": "Mantiene el TTL fijo para ocultar el anclaje a la operadora"
+      }
+    }
+  ]
+}
