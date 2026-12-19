@@ -1,7 +1,7 @@
 id=prebuild_control
 name=Prebuild Engine Py
-version=v7
-versionCode=7
+version=v8
+versionCode=8
 author=Prebuild
-description=Modulo companheiro do kernel Prebuild. Kernel detectado: aguardando boot…
+description=Module Engine to Prebuild. Kernel detectado: aguardando boot…
 webuiIcon=webroot/icon.png

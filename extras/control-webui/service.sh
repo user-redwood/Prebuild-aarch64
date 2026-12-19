@@ -8,7 +8,7 @@ PROP="$MODDIR/module.prop"
 sleep 40
 
 # descricao dinamica no estilo FloppyCompanion
-BASE="Modulo companheiro do kernel Prebuild."
+BASE="Module Engine to Prebuild."
 if is_prebuild_kernel; then
   DESC="$BASE Kernel detectado: $(kernel_info) ✅"
   sed -i "s|^description=.*|description=$DESC|" "$PROP" 2>/dev/null
