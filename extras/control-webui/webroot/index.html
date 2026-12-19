@@ -31,7 +31,7 @@
 <!-- ======== INÍCIO ======== -->
 <section id="tab-home" class="tabview">
   <div class="welcome">
-    <div class="logo"><svg viewBox="0 0 24 24" width="34" height="34" fill="none"><path d="M13 2 4 14h6l-1 8 9-12h-6z" fill="currentColor"/></svg></div>
+    <div class="logo"><svg viewBox="0 0 100 44" width="60" height="26"><text x="50" y="33" text-anchor="middle" font-family="Roboto,Arial,sans-serif" font-weight="800" font-size="30" letter-spacing="-2" fill="currentColor">arm64</text></svg></div>
     <h2>Bem-vindo ao Prebuild Engine</h2>
     <p>Painel de ajuste do kernel Prebuild</p>
     <div class="chip" id="homeChip">—</div>
@@ -43,6 +43,13 @@
   </div>
 
   <div class="card">
+    <h2>Ferramentas</h2>
+    <div class="cur">Coleta de logs para diagnóstico</div>
+    <button class="tool" id="toolDmesg"><span>Salvar dmesg</span><small>→ /sdcard/Prebuild</small></button>
+    <button class="tool" id="toolKmsg"><span>Salvar last_kmsg</span><small>log do boot anterior</small></button>
+  </div>
+
+  <div class="card">
     <h2>Aparência</h2>
     <div class="cur">Cor de destaque e fundo</div>
     <div class="swatches" id="swatches"></div>
@@ -50,13 +57,6 @@
       <div class="t-txt"><b>Full AMOLED</b><small>fundo preto puro (economia em telas OLED)</small></div>
       <label class="sw"><input type="checkbox" id="amoled"><span class="sl"></span></label>
     </div>
-  </div>
-
-  <div class="card">
-    <h2>Ferramentas</h2>
-    <div class="cur">Coleta de logs para diagnóstico</div>
-    <button class="tool" id="toolDmesg"><span>Salvar dmesg</span><small>→ /sdcard/Prebuild</small></button>
-    <button class="tool" id="toolKmsg"><span>Salvar last_kmsg</span><small>log do boot anterior</small></button>
   </div>
 </section>
 
