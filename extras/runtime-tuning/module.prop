@@ -1,0 +1,6 @@
+id=prebuild_tuning
+name=Prebuild Runtime Tuning
+version=v1
+versionCode=1
+author=Prebuild
+description=Ajustes conservadores de runtime (VM/zram page-cluster, cache, rate limits do schedutil). Reversivel, idempotente, com log em /data/adb/prebuild_tuning.log. Nao mexe em frequencia de CPU, cores nem governor de GPU.
